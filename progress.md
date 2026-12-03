@@ -55,7 +55,7 @@
 - [x] select Hybrid SMOTE + SVC as final model
 - [x] document results and methodological limitations
 
-## phase 6: model serialisation & notebook clean-up (current phase)
+## phase 6: model serialisation & notebook clean-up 
 - [x] save trained pipeline using joblib
 - [x] save optimised decision threshold
 - [x] reload model and threshold
@@ -70,7 +70,8 @@
 - [X] verify final results and check for remaining warnings
 - [X] commit completed notebook to GitHub
 
-## phase 7: FastAPI development
+
+## phase 7: FastAPI development (current phase)
 - [x] organise model artefacts and application directory
 - [x] update notebook paths for relocated model artefacts
 - [x] verify model and threshold load successfully from new directory
@@ -84,15 +85,30 @@
 - [x] run local API server using Uvicorn
 - [x] test basic endpoints and Swagger UI
 - [x] commit and push application setup to GitHub
-- [ ] pin dependency versions for reproducibility
-- [ ] implement transaction input validation using Pydantic
-- [ ] load saved model and threshold into application
-- [ ] ensure input features match trained model schema
-- [ ] build fraud prediction endpoint (/predict)
+- [x] understand Pydantic fundamentals
+- [x] create transaction schema (src/schemas.py)
+- [x] define all 30 required numerical input features
+- [x] implement transaction input validation using Pydantic
+- [x] test valid inputs, missing fields and incorrect data types
+- [x] load saved model and threshold into application
+- [x] create POST /predict endpoint
+- [x] convert incoming transaction into dictionary using model_dump()
+- [x] convert dictionary into single-row Pandas DataFrame
+- [x] verify DataFrame shape (1, 30)
+- [x] commit and push transaction validation and model integration
+- [ ] verify input feature names and order match trained model schema
+- [ ] generate decision score using decision_function()
+- [ ] apply optimised decision threshold
+- [ ] return fraud prediction and decision score as JSON
+- [ ] remove temporary debugging print statements
 - [ ] implement model readiness check
-- [ ] test prediction endpoint locally using Swagger UI
+- [ ] test fraud predictions locally using Swagger UI
 - [ ] verify API predictions match notebook predictions
+- [ ] implement stricter transaction input validation
 - [ ] write automated tests for predictions and invalid inputs
+- [ ] pin dependency versions for reproducibility
+- [ ] update documentation and commit completed FastAPI application
+
 
 ## phase 8: Docker containerisation
 - [ ] create Dockerfile
