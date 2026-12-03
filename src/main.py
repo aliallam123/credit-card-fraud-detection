@@ -13,9 +13,16 @@ threshold = joblib.load('models/best_threshold.joblib')
 async def predict(transaction: Transaction):
     transaction_dict = transaction.model_dump()
     df = pd.DataFrame([transaction_dict])
-    print(df)
-    print(df.shape)
-    return transaction
+    score = model.decision_function(df)
+    if score[0] >= threshold:
+        prediction = 1
+    else:
+        prediction = 0
+
+    return {"prediction": prediction,
+            "is_fraud": prediction == 1,
+            "decision_score": float(score[0])
+            }
 
 @app.get("/")
 async def root():
