@@ -1,7 +1,8 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, ConfigDict
 
 class Transaction(BaseModel):
-    Time: float
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
+    Time: float = Field(ge=0)
     V1: float
     V2: float
     V3: float
@@ -30,6 +31,6 @@ class Transaction(BaseModel):
     V26: float
     V27: float
     V28: float
-    Amount: float
+    Amount: float = Field(ge=0)
 
 
