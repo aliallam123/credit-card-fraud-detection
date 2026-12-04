@@ -29,3 +29,40 @@ def test_predict():
     assert response.status_code == 200
     assert response.json()["prediction"] == 0
     assert response.json()["is_fraud"] is False
+
+################################################################################################
+
+def test_negative_amount():
+    transaction = sample_transaction.copy()
+    transaction["Amount"] = -1
+    response = client.post("/predict/", json=transaction)
+    assert response.status_code == 422
+   
+
+def test_negative_time():
+    transaction = sample_transaction.copy()
+    transaction["Time"] = -1
+    response = client.post("/predict/", json=transaction)
+    assert response.status_code == 422
+    
+
+def test_missing_feature():
+    transaction = sample_transaction.copy()
+    transaction.pop("V1")
+    response = client.post("/predict/", json=transaction)
+    assert response.status_code == 422
+   
+
+def test_invalid_type():
+    transaction = sample_transaction.copy()
+    transaction["Amount"] = "hello"
+    response = client.post("/predict/", json=transaction)
+    assert response.status_code == 422
+   
+
+def test_extra_field():
+    transaction = sample_transaction.copy()
+    transaction["Class"] = 1
+    response = client.post("/predict/", json=transaction)
+    assert response.status_code == 422
+    

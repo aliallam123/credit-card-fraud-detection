@@ -71,6 +71,9 @@
 - [X] commit completed notebook to GitHub
 
 
+
+## phase 7: FastAPI development (current phase)
+
 ## phase 7: FastAPI development (current phase)
 - [x] organise model artefacts and application directory
 - [x] update notebook paths for relocated model artefacts
@@ -96,18 +99,54 @@
 - [x] convert dictionary into single-row Pandas DataFrame
 - [x] verify DataFrame shape (1, 30)
 - [x] commit and push transaction validation and model integration
-- [ ] verify input feature names and order match trained model schema
-- [ ] generate decision score using decision_function()
-- [ ] apply optimised decision threshold
-- [ ] return fraud prediction and decision score as JSON
-- [ ] remove temporary debugging print statements
-- [ ] implement model readiness check
-- [ ] test fraud predictions locally using Swagger UI
-- [ ] verify API predictions match notebook predictions
-- [ ] implement stricter transaction input validation
-- [ ] write automated tests for predictions and invalid inputs
+- [x] verify input feature names and order match trained model schema
+- [x] generate decision score using decision_function()
+- [x] apply optimised decision threshold
+- [x] return fraud prediction and decision score as JSON
+- [x] remove temporary debugging print statements from prediction endpoint
+- [x] test fraud predictions locally using Swagger UI
+- [x] verify API predictions match notebook predictions for selected transactions
+- [x] successfully test both prediction classes (0 and 1)
+- [x] implement model readiness check (/ready)
+- [x] implement HTTP 503 responses for model unavailability
+- [x] implement model loading error handling using try/except
+- [x] protect prediction endpoint against model unavailability
+- [x] manually test model failure scenarios and recovery
+- [x] implement stricter transaction input validation
+- [x] enforce non-negative Time and Amount using Field(ge=0)
+- [x] configure NaN and infinity rejection using ConfigDict
+- [x] configure unexpected field rejection using extra="forbid"
+- [x] install pytest and httpx
+- [x] understand pytest and FastAPI TestClient fundamentals
+- [x] create automated testing file (tests/test_api.py)
+- [x] create reusable sample transaction using dictionary comprehension
+- [ ] complete automated testing suite
+- [x] test root endpoint
+- [x] test health check endpoint
+- [x] test model readiness endpoint
+- [x] test legitimate prediction
+- [x] test negative transaction amount rejection
+- [x] test negative transaction time rejection
+- [x] test missing feature rejection
+- [x] test incorrect data type rejection
+- [x] test unexpected field rejection
+- [ ] test model readiness failure using monkeypatch
+- [ ] test prediction failure using monkeypatch
+- [ ] test positive fraud prediction
+- [ ] test negative PCA feature acceptance
+- [ ] test NaN rejection
+- [ ] test positive and negative infinity rejection
+- [x] achieve 9/9 passing automated tests
+- [ ] run complete automated testing suite
+- [ ] resolve dependency compatibility warnings
+- [ ] review Starlette and httpx deprecation warning
+- [ ] review Joblib and NumPy deprecation warnings
 - [ ] pin dependency versions for reproducibility
+- [ ] remove temporary testing cells from notebook
+- [ ] update README with completed API functionality and testing instructions
 - [ ] update documentation and commit completed FastAPI application
+
+
 
 
 ## phase 8: Docker containerisation
