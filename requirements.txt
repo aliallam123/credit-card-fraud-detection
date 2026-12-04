@@ -5,8 +5,9 @@ matplotlib
 seaborn
 jupyter
 imbalanced-learn
-xgboost
 fastapi
 uvicorn
 pydantic
 joblib
+pytest # Framework for writing and running automated tests.
+httpx # HTTP client used by FastAPI's TestClient to simulate API requests.
