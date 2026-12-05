@@ -1,13 +1,22 @@
-numpy
-pandas
-scikit-learn
-matplotlib
-seaborn
-jupyter
-imbalanced-learn
-fastapi
-uvicorn
-pydantic
-joblib
-pytest # Framework for writing and running automated tests.
-httpx # HTTP client used by FastAPI's TestClient to simulate API requests.
+# Machine learning and data processing
+numpy==2.5.1
+pandas==3.0.5
+scikit-learn==1.9.0
+imbalanced-learn==0.14.2
+scipy==1.18.0
+joblib==1.6.0
+
+# Data visualisation and notebook
+matplotlib==3.11.1
+seaborn==0.13.2
+jupyter==1.1.1
+
+# API
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn==0.54.0
+pydantic==2.14.4
+
+# Automated testing
+pytest==9.2.0
+httpx2==2.18.0

@@ -72,9 +72,8 @@
 
 
 
-## phase 7: FastAPI development (current phase)
 
-## phase 7: FastAPI development (current phase)
+## phase 7: FastAPI development (complete)
 - [x] organise model artefacts and application directory
 - [x] update notebook paths for relocated model artefacts
 - [x] verify model and threshold load successfully from new directory
@@ -94,7 +93,7 @@
 - [x] implement transaction input validation using Pydantic
 - [x] test valid inputs, missing fields and incorrect data types
 - [x] load saved model and threshold into application
-- [x] create POST /predict endpoint
+- [x] create POST /predict/ endpoint
 - [x] convert incoming transaction into dictionary using model_dump()
 - [x] convert dictionary into single-row Pandas DataFrame
 - [x] verify DataFrame shape (1, 30)
@@ -116,46 +115,89 @@
 - [x] enforce non-negative Time and Amount using Field(ge=0)
 - [x] configure NaN and infinity rejection using ConfigDict
 - [x] configure unexpected field rejection using extra="forbid"
-- [x] install pytest and httpx
+- [x] install pytest and HTTP testing dependencies
 - [x] understand pytest and FastAPI TestClient fundamentals
 - [x] create automated testing file (tests/test_api.py)
 - [x] create reusable sample transaction using dictionary comprehension
-- [ ] complete automated testing suite
+- [x] understand dictionary copying for independent tests
+- [x] understand monkeypatch for temporary application state modification
+- [x] identify correctly classified fraudulent transaction using decision_function()
+- [x] create reusable fraudulent transaction dictionary
+- [x] complete automated testing suite
 - [x] test root endpoint
 - [x] test health check endpoint
 - [x] test model readiness endpoint
 - [x] test legitimate prediction
+- [x] test positive fraud prediction
+- [x] test decision score against optimised threshold
 - [x] test negative transaction amount rejection
 - [x] test negative transaction time rejection
 - [x] test missing feature rejection
 - [x] test incorrect data type rejection
 - [x] test unexpected field rejection
-- [ ] test model readiness failure using monkeypatch
-- [ ] test prediction failure using monkeypatch
-- [ ] test positive fraud prediction
-- [ ] test negative PCA feature acceptance
-- [ ] test NaN rejection
-- [ ] test positive and negative infinity rejection
-- [x] achieve 9/9 passing automated tests
-- [ ] run complete automated testing suite
-- [ ] resolve dependency compatibility warnings
-- [ ] review Starlette and httpx deprecation warning
-- [ ] review Joblib and NumPy deprecation warnings
-- [ ] pin dependency versions for reproducibility
-- [ ] remove temporary testing cells from notebook
-- [ ] update README with completed API functionality and testing instructions
-- [ ] update documentation and commit completed FastAPI application
+- [x] test negative PCA feature acceptance
+- [x] test NaN rejection
+- [x] test positive infinity rejection
+- [x] test negative infinity rejection
+- [x] test model readiness failure using monkeypatch
+- [x] test prediction failure using monkeypatch
+- [x] achieve 16/16 passing automated tests
+- [x] identify installed dependency versions
+- [x] resolve all 18 dependency compatibility warnings
+- [x] resolve Starlette and HTTPX deprecation warning by installing HTTPX2
+- [x] resolve Joblib and NumPy deprecation warnings by upgrading Joblib to 1.6.0
+- [x] verify dependency compatibility using pip check
+- [x] pin project dependency versions for reproducibility
+- [x] verify matching Python and ML dependency versions across notebook and API environments
+- [x] verify installation using pinned requirements.txt
+- [x] remove temporary testing cells from notebook
+- [x] simplify automated testing imports
+- [x] remove redundant variable assignments
+- [x] standardise Boolean assertions
+- [x] organise automated tests into descriptive sections
+- [x] complete final automated testing file review
+- [x] run final automated testing suite
+- [x] 16 tests passed
+- [x] 0 tests failed
+- [x] 0 warnings
+- [x] 0 broken dependency requirements
+- [x] execution time: 2.17 seconds
+- [x] update README with completed API functionality and testing instructions
+- [x] update project progress tracker
+- [x] commit and push completed FastAPI application
 
 
-
-
-## phase 8: Docker containerisation
+## phase 8: Docker containerisation (next phase)
+- [ ] understand Docker fundamentals
+- [ ] understand the difference between Docker images and containers
+- [ ] install and configure Docker Desktop
+- [ ] verify Docker installation
+- [ ] separate production dependencies from development and testing dependencies
 - [ ] create Dockerfile
+- [ ] select appropriate Python base image
+- [ ] configure container working directory
+- [ ] configure dependency installation
+- [ ] copy application source code and model artefacts into image
+- [ ] configure Uvicorn startup command
+- [ ] configure application port
 - [ ] configure .dockerignore
 - [ ] build Docker image
+- [ ] inspect Docker image size
 - [ ] run container locally
-- [ ] test prediction endpoint inside container
-- [ ] verify reproducibility across environments
+- [ ] verify container logs
+- [ ] test root endpoint inside container
+- [ ] test health endpoint inside container
+- [ ] test model readiness endpoint inside container
+- [ ] test legitimate prediction inside container
+- [ ] test fraudulent prediction inside container
+- [ ] verify container predictions match local API predictions
+- [ ] verify input validation inside container
+- [ ] run automated tests in containerised environment
+- [ ] verify reproducibility in a clean Linux environment
+- [ ] review container security and optimise image size
+- [ ] document Docker build and run commands
+- [ ] update README and project progress tracker
+- [ ] commit and push completed Docker configuration
 
 ## phase 9: AWS cloud deployment
 - [ ] select appropriate AWS deployment service
