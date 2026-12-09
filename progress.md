@@ -1,217 +1,213 @@
+# Project progress tracker
 
-# project progress tracker
+## Phase 1: setup and data ingestion
+- [x] Initialise directory structure (`data/raw`, `data/processed`, `notebooks`, `src`)
+- [x] Configure requirements and Git ignore rules to exclude large data files
+- [x] Load raw credit card transactions dataset
+- [x] Check shape, columns and data types
+- [x] Check for missing/null values (none found)
 
-## phase 1: setup and data ingestion
-- [x] initialise directory structure (data/raw, data/processed, notebooks, src)
-- [x] configure requirements and gitignore to exclude large data files
-- [x] load raw credit card transactions dataset
-- [x] check shape, columns and data types
-- [x] check for missing/null values (none found)
+## Phase 2: exploratory data analysis and preprocessing
+- [x] Analyse class imbalance (~99.83% legitimate vs ~0.17% fraud)
+- [x] Visualise transaction amount and time distributions
+- [x] Create stratified 80/20 train/test split
+- [x] Configure RobustScaler for Amount and Time
+- [x] Create 50/50 balanced sub-sample for exploratory analysis only
+- [x] Create correlation heatmap and identify strongest negative correlations with fraud (V14, V12, V10)
+- [x] Investigate outliers using IQR and retain them to preserve potential fraud signals
+- [x] Build preprocessing and sampling pipeline to prevent data leakage
+- [x] Configure 3-fold stratified cross-validation
 
-## phase 2: exploratory data analysis & preprocessing
-- [x] analyse class imbalance (~99.83% legitimate vs ~0.17% fraud)
-- [x] visualise transaction amount and time distributions
-- [x] create stratified 80/20 train test split
-- [x] configure RobustScaler for Amount and Time
-- [x] create 50/50 balanced sub-sample for exploratory analysis only
-- [x] create correlation heatmap and identify strongest negative correlations with fraud (V14, V12, V10)
-- [x] investigate outliers using IQR (decided to retain them to preserve potential fraud signals)
-- [x] build preprocessing and sampling pipeline to prevent data leakage
-- [x] configure 3-fold stratified cross validation
-
-## phase 3: baseline modelling & hyperparameter tuning
-- [x] train baseline classifiers (Logistic Regression, KNN, SVC, Decision Tree)
-- [x] evaluate initial models using F1, precision, recall and average precision
-- [x] execute GridSearchCV hyperparameter tuning on all 4 models:
+## Phase 3: baseline modelling and hyperparameter tuning
+- [x] Train baseline classifiers (Logistic Regression, KNN, SVC, Decision Tree)
+- [x] Evaluate initial models using F1, precision, recall and average precision
+- [x] Execute GridSearchCV hyperparameter tuning on all four models:
   - [x] Logistic Regression (CV F1: 0.1243)
   - [x] Decision Tree (CV F1: 0.1366)
   - [x] Support Vector Classifier (CV F1: 0.3854)
   - [x] K-Nearest Neighbours (CV F1: 0.1869)
-- [x] extract best estimators
-- [x] select SVC as the best baseline classifier
-- [x] evaluate baseline SVC on holdout set (F1: 0.4291)
+- [x] Extract best estimators
+- [x] Select SVC as the best baseline classifier
+- [x] Evaluate baseline SVC on holdout set (F1: 0.4291)
 
-## phase 4: advanced resampling & model optimisation
-- [x] configure partial random undersampling (1:10 fraud to legitimate ratio)
-- [x] configure SMOTE oversampling to achieve a 1:1 ratio
-- [x] build Hybrid SMOTE pipeline
-- [x] compare random undersampling against Hybrid SMOTE using cross validation
-- [x] improve CV F1 from 0.3854 to 0.6518
-- [x] tune Hybrid SMOTE SVC hyperparameters using GridSearchCV
-- [x] achieve tuned CV F1 of 0.6849 (C=0.1, polynomial kernel)
-- [x] generate out-of-fold decision scores
-- [x] optimise decision threshold (~0.1792)
-- [x] achieve threshold-optimised validation F1 of 0.6947
+## Phase 4: advanced resampling and model optimisation
+- [x] Configure partial random undersampling (1:10 fraud-to-legitimate ratio)
+- [x] Configure SMOTE oversampling to achieve a 1:1 ratio
+- [x] Build Hybrid SMOTE pipeline
+- [x] Compare random undersampling against Hybrid SMOTE using cross-validation
+- [x] Improve CV F1 from 0.3854 to 0.6518
+- [x] Tune Hybrid SMOTE SVC hyperparameters using GridSearchCV
+- [x] Achieve tuned CV F1 of 0.6849 (C=0.1, polynomial kernel)
+- [x] Generate out-of-fold decision scores
+- [x] Optimise decision threshold (~0.1792)
+- [x] Achieve threshold-optimised validation F1 of 0.6947
 
-## phase 5: final model evaluation
-- [x] evaluate final model on original imbalanced 20% holdout dataset
-- [x] calculate final performance metrics:
+## Phase 5: final model evaluation
+- [x] Evaluate final model on original imbalanced 20% holdout dataset
+- [x] Calculate final performance metrics:
   - [x] Precision: 0.6698
   - [x] Recall: 0.7245
   - [x] F1: 0.6961
   - [x] Average Precision: 0.6654
-- [x] generate confusion matrix (71 frauds detected, 27 missed, 35 false positives)
-- [x] achieve approximately 62% relative improvement in test F1 over baseline
-- [x] select Hybrid SMOTE + SVC as final model
-- [x] document results and methodological limitations
+- [x] Generate confusion matrix (71 frauds detected, 27 missed, 35 false positives)
+- [x] Achieve approximately 62% relative improvement in test F1 over baseline
+- [x] Select Hybrid SMOTE + SVC as final model
+- [x] Document results and methodological limitations
 
-## phase 6: model serialisation & notebook clean-up 
-- [x] save trained pipeline using joblib
-- [x] save optimised decision threshold
-- [x] reload model and threshold
-- [x] verify identical predictions after loading
-- [x] consolidate library imports
-- [x] remove unused libraries
-- [x] remove redundant code and debugging cells
-- [x] improve markdown documentation throughout notebook
-- [x] fix Seaborn and Logistic Regression deprecation warnings
-- [X] complete final code and comment review
-- [X] restart kernel and run entire notebook
-- [X] verify final results and check for remaining warnings
-- [X] commit completed notebook to GitHub
+## Phase 6: model serialisation and notebook clean-up
+- [x] Save trained pipeline using joblib
+- [x] Save optimised decision threshold
+- [x] Reload model and threshold
+- [x] Verify identical predictions after loading
+- [x] Consolidate library imports
+- [x] Remove unused libraries
+- [x] Remove redundant code and debugging cells
+- [x] Improve markdown documentation throughout notebook
+- [x] Fix Seaborn and Logistic Regression deprecation warnings
+- [x] Complete final code and comment review
+- [x] Restart kernel and run entire notebook
+- [x] Verify final results and check for remaining warnings
+- [x] Commit completed notebook to GitHub
 
+## Phase 7: FastAPI development (complete)
+- [x] Organise model artefacts and application directory
+- [x] Update notebook paths for relocated model artefacts
+- [x] Verify model and threshold load successfully from new directory
+- [x] Configure and install application dependencies
+- [x] Establish Git workflow using VS Code terminal
+- [x] Create Git workflow reference guide
+- [x] Understand FastAPI fundamentals
+- [x] Create FastAPI application (`src/main.py`)
+- [x] Build root GET endpoint
+- [x] Build basic health check endpoint (`/health`)
+- [x] Run local API server using Uvicorn
+- [x] Test basic endpoints and Swagger UI
+- [x] Commit and push application setup to GitHub
+- [x] Understand Pydantic fundamentals
+- [x] Create transaction schema (`src/schemas.py`)
+- [x] Define all 30 required numerical input features
+- [x] Implement transaction input validation using Pydantic
+- [x] Test valid inputs, missing fields and incorrect data types
+- [x] Load saved model and threshold into application
+- [x] Create `POST /predict/` endpoint
+- [x] Convert incoming transaction into dictionary using `model_dump()`
+- [x] Convert dictionary into single-row Pandas DataFrame
+- [x] Verify DataFrame shape (1, 30)
+- [x] Commit and push transaction validation and model integration
+- [x] Verify input feature names and order match trained model schema
+- [x] Generate decision score using `decision_function()`
+- [x] Apply optimised decision threshold
+- [x] Return fraud prediction and decision score as JSON
+- [x] Remove temporary debugging print statements from prediction endpoint
+- [x] Test fraud predictions locally using Swagger UI
+- [x] Verify API predictions match notebook predictions for selected transactions
+- [x] Successfully test both prediction classes (0 and 1)
+- [x] Implement model readiness check (`/ready`)
+- [x] Implement HTTP 503 responses for model unavailability
+- [x] Implement model loading error handling using try/except
+- [x] Protect prediction endpoint against model unavailability
+- [x] Manually test model failure scenarios and recovery
+- [x] Implement stricter transaction input validation
+- [x] Enforce non-negative Time and Amount using `Field(ge=0)`
+- [x] Configure NaN and infinity rejection using `ConfigDict`
+- [x] Configure unexpected field rejection using `extra="forbid"`
+- [x] Install pytest and HTTP testing dependencies
+- [x] Understand pytest and FastAPI TestClient fundamentals
+- [x] Create automated testing file (`tests/test_api.py`)
+- [x] Create reusable sample transaction using dictionary comprehension
+- [x] Understand dictionary copying for independent tests
+- [x] Understand monkeypatch for temporary application state modification
+- [x] Identify correctly classified fraudulent transaction using `decision_function()`
+- [x] Create reusable fraudulent transaction dictionary
+- [x] Complete automated testing suite
+- [x] Test root, health and readiness endpoints
+- [x] Test legitimate and fraudulent predictions
+- [x] Test decision score against optimised threshold
+- [x] Test negative transaction amount and time rejection
+- [x] Test missing feature rejection
+- [x] Test incorrect data type rejection
+- [x] Test unexpected field rejection
+- [x] Test negative PCA feature acceptance
+- [x] Test NaN rejection
+- [x] Test positive and negative infinity rejection
+- [x] Test model readiness failure using monkeypatch
+- [x] Test prediction failure using monkeypatch
+- [x] Achieve 16/16 passing automated tests
+- [x] Identify installed dependency versions
+- [x] Resolve dependency compatibility warnings
+- [x] Resolve Starlette and HTTPX deprecation warning by installing HTTPX2
+- [x] Resolve Joblib and NumPy deprecation warnings by upgrading Joblib to 1.6.0
+- [x] Verify dependency compatibility using `pip check`
+- [x] Pin project dependency versions for reproducibility
+- [x] Verify matching Python and ML dependency versions across notebook and API environments
+- [x] Verify installation using pinned `requirements.txt`
+- [x] Remove temporary testing cells from notebook
+- [x] Simplify automated testing imports
+- [x] Remove redundant variable assignments
+- [x] Standardise Boolean assertions
+- [x] Organise automated tests into descriptive sections
+- [x] Complete final automated testing file review
+- [x] Run final automated testing suite: 16 passed, 0 failed, 0 warnings locally
+- [x] Verify no broken dependency requirements
+- [x] Update README with completed API functionality and testing instructions
+- [x] Update project progress tracker
+- [x] Commit and push completed FastAPI application
 
+## Phase 8: Docker containerisation (implementation complete; final commit pending)
+- [x] Understand Docker fundamentals
+- [x] Understand the difference between Docker images and containers
+- [x] Install and configure Docker Desktop
+- [x] Verify Docker installation and run `hello-world`
+- [x] Separate production dependencies from development and testing dependencies
+- [x] Create `Dockerfile`
+- [x] Select Python 3.13 slim base image
+- [x] Configure container working directory
+- [x] Configure dependency installation from `requirements-api.txt`
+- [x] Copy application source code and model artefacts into image
+- [x] Configure Uvicorn startup command
+- [x] Configure application port 8000
+- [x] Configure `.dockerignore`
+- [x] Build Docker image successfully
+- [x] Inspect Docker image size and layer history
+- [x] Run container locally and map host port 8000 to container port 8000
+- [x] Verify container logs and Uvicorn startup
+- [x] Test root endpoint inside container
+- [x] Test health endpoint inside container
+- [x] Test model readiness endpoint inside container
+- [x] Test legitimate prediction inside container
+- [x] Test fraudulent prediction inside container
+- [x] Verify container predictions match local API predictions
+- [x] Verify input validation inside container (negative Amount returns HTTP 422)
+- [x] Run automated tests in a containerised Linux environment (16 passed)
+- [x] Verify application execution and automated tests inside Docker's Linux environment
+- [x] Configure the production container to run as non-root user `app` (UID 100)
+- [x] Rebuild image and verify the non-root runtime user
+- [x] Re-run all 16 automated tests against the updated image
+- [x] Review Docker image layers and assess image-size optimisation opportunities
+- [x] Document Docker build, run, inspection and test commands in README
+- [x] Update README and project progress tracker
+- [ ] Commit and push final Docker hardening and documentation changes
 
+**Phase 8 notes**
+- The Docker image was reported by Docker as 664 MB local disk usage and 152 MB content size. These are different Docker storage measurements.
+- The largest application layer is the 378 MB Python dependency installation layer, primarily due to the scientific Python and machine learning stack.
+- Further image-size optimisation has been reviewed but not applied. No dependencies have been removed because they are required by the application/model environment.
+- The application and automated tests have been exercised inside Docker's Linux environment. A separate physical machine or CI runner has not yet been used.
+- The Docker test run passed 16/16 tests. It emitted one upstream OpenTelemetry deprecation warning from FastAPI telemetry; this did not cause a test failure.
 
-## phase 7: FastAPI development (complete)
-- [x] organise model artefacts and application directory
-- [x] update notebook paths for relocated model artefacts
-- [x] verify model and threshold load successfully from new directory
-- [x] configure and install application dependencies
-- [x] establish Git workflow using VS Code terminal
-- [x] create Git workflow reference guide
-- [x] understand FastAPI fundamentals
-- [x] create FastAPI application (src/main.py)
-- [x] build root GET endpoint
-- [x] build basic health check endpoint (/health)
-- [x] run local API server using Uvicorn
-- [x] test basic endpoints and Swagger UI
-- [x] commit and push application setup to GitHub
-- [x] understand Pydantic fundamentals
-- [x] create transaction schema (src/schemas.py)
-- [x] define all 30 required numerical input features
-- [x] implement transaction input validation using Pydantic
-- [x] test valid inputs, missing fields and incorrect data types
-- [x] load saved model and threshold into application
-- [x] create POST /predict/ endpoint
-- [x] convert incoming transaction into dictionary using model_dump()
-- [x] convert dictionary into single-row Pandas DataFrame
-- [x] verify DataFrame shape (1, 30)
-- [x] commit and push transaction validation and model integration
-- [x] verify input feature names and order match trained model schema
-- [x] generate decision score using decision_function()
-- [x] apply optimised decision threshold
-- [x] return fraud prediction and decision score as JSON
-- [x] remove temporary debugging print statements from prediction endpoint
-- [x] test fraud predictions locally using Swagger UI
-- [x] verify API predictions match notebook predictions for selected transactions
-- [x] successfully test both prediction classes (0 and 1)
-- [x] implement model readiness check (/ready)
-- [x] implement HTTP 503 responses for model unavailability
-- [x] implement model loading error handling using try/except
-- [x] protect prediction endpoint against model unavailability
-- [x] manually test model failure scenarios and recovery
-- [x] implement stricter transaction input validation
-- [x] enforce non-negative Time and Amount using Field(ge=0)
-- [x] configure NaN and infinity rejection using ConfigDict
-- [x] configure unexpected field rejection using extra="forbid"
-- [x] install pytest and HTTP testing dependencies
-- [x] understand pytest and FastAPI TestClient fundamentals
-- [x] create automated testing file (tests/test_api.py)
-- [x] create reusable sample transaction using dictionary comprehension
-- [x] understand dictionary copying for independent tests
-- [x] understand monkeypatch for temporary application state modification
-- [x] identify correctly classified fraudulent transaction using decision_function()
-- [x] create reusable fraudulent transaction dictionary
-- [x] complete automated testing suite
-- [x] test root endpoint
-- [x] test health check endpoint
-- [x] test model readiness endpoint
-- [x] test legitimate prediction
-- [x] test positive fraud prediction
-- [x] test decision score against optimised threshold
-- [x] test negative transaction amount rejection
-- [x] test negative transaction time rejection
-- [x] test missing feature rejection
-- [x] test incorrect data type rejection
-- [x] test unexpected field rejection
-- [x] test negative PCA feature acceptance
-- [x] test NaN rejection
-- [x] test positive infinity rejection
-- [x] test negative infinity rejection
-- [x] test model readiness failure using monkeypatch
-- [x] test prediction failure using monkeypatch
-- [x] achieve 16/16 passing automated tests
-- [x] identify installed dependency versions
-- [x] resolve all 18 dependency compatibility warnings
-- [x] resolve Starlette and HTTPX deprecation warning by installing HTTPX2
-- [x] resolve Joblib and NumPy deprecation warnings by upgrading Joblib to 1.6.0
-- [x] verify dependency compatibility using pip check
-- [x] pin project dependency versions for reproducibility
-- [x] verify matching Python and ML dependency versions across notebook and API environments
-- [x] verify installation using pinned requirements.txt
-- [x] remove temporary testing cells from notebook
-- [x] simplify automated testing imports
-- [x] remove redundant variable assignments
-- [x] standardise Boolean assertions
-- [x] organise automated tests into descriptive sections
-- [x] complete final automated testing file review
-- [x] run final automated testing suite
-- [x] 16 tests passed
-- [x] 0 tests failed
-- [x] 0 warnings
-- [x] 0 broken dependency requirements
-- [x] execution time: 2.17 seconds
-- [x] update README with completed API functionality and testing instructions
-- [x] update project progress tracker
-- [x] commit and push completed FastAPI application
+## Phase 9: AWS cloud deployment
+- [ ] Select appropriate AWS deployment service
+- [ ] Configure cloud infrastructure
+- [ ] Deploy containerised application
+- [ ] Test live prediction endpoint
+- [ ] Configure logging and monitoring
+- [ ] Implement basic API security
 
-
-## phase 8: Docker containerisation (next phase)
-- [ ] understand Docker fundamentals
-- [ ] understand the difference between Docker images and containers
-- [ ] install and configure Docker Desktop
-- [ ] verify Docker installation
-- [ ] separate production dependencies from development and testing dependencies
-- [ ] create Dockerfile
-- [ ] select appropriate Python base image
-- [ ] configure container working directory
-- [ ] configure dependency installation
-- [ ] copy application source code and model artefacts into image
-- [ ] configure Uvicorn startup command
-- [ ] configure application port
-- [ ] configure .dockerignore
-- [ ] build Docker image
-- [ ] inspect Docker image size
-- [ ] run container locally
-- [ ] verify container logs
-- [ ] test root endpoint inside container
-- [ ] test health endpoint inside container
-- [ ] test model readiness endpoint inside container
-- [ ] test legitimate prediction inside container
-- [ ] test fraudulent prediction inside container
-- [ ] verify container predictions match local API predictions
-- [ ] verify input validation inside container
-- [ ] run automated tests in containerised environment
-- [ ] verify reproducibility in a clean Linux environment
-- [ ] review container security and optimise image size
-- [ ] document Docker build and run commands
-- [ ] update README and project progress tracker
-- [ ] commit and push completed Docker configuration
-
-## phase 9: AWS cloud deployment
-- [ ] select appropriate AWS deployment service
-- [ ] configure cloud infrastructure
-- [ ] deploy containerised application
-- [ ] test live prediction endpoint
-- [ ] configure logging and monitoring
-- [ ] implement basic API security
-
-## phase 10: portfolio & project finalisation
-- [ ] create comprehensive GitHub README
-- [ ] create system architecture diagram
-- [ ] document API usage and deployment instructions
-- [ ] document model performance and limitations
-- [ ] record project demonstration
-- [ ] finalise GitHub repository
-- [ ] add completed project to CV and LinkedIn
+## Phase 10: portfolio and project finalisation
+- [ ] Create comprehensive final GitHub README after deployment
+- [ ] Create system architecture diagram
+- [ ] Document API usage and deployment instructions
+- [ ] Document model performance and limitations
+- [ ] Record project demonstration
+- [ ] Finalise GitHub repository
+- [ ] Add completed project to CV and LinkedIn

@@ -1,13 +1,12 @@
-
 # Credit Card Fraud Detection
 
-An end-to-end machine learning project to identify fraudulent credit card transactions, from exploratory data analysis and model optimisation to API development, Docker containerisation and AWS cloud deployment.
+An end-to-end machine learning project to identify fraudulent credit card transactions, from exploratory data analysis and model optimisation to API development, Docker containerisation and planned AWS cloud deployment.
 
 ## Project progress
 
-![Project Progress](https://img.shields.io/badge/Progress-70%25-brightgreen?style=for-the-badge)
+![Project Progress](https://img.shields.io/badge/Progress-75%25-brightgreen?style=for-the-badge)
 
-**██████████████░░░░░░ 70%**
+**███████████████░░░░░ 75%**
 
 | Phase | Status |
 |---|---|
@@ -18,11 +17,11 @@ An end-to-end machine learning project to identify fraudulent credit card transa
 | 5. Final model evaluation | ✅ Complete |
 | 6. Model serialisation and notebook clean-up | ✅ Complete |
 | 7. FastAPI development | ✅ Complete |
-| 8. Docker containerisation | 🟡 In progress |
+| 8. Docker containerisation | 🟡 Implementation complete, final commit pending |
 | 9. AWS cloud deployment | ⬜ Pending |
 | 10. Portfolio and project finalisation | ⬜ Pending |
 
-**Current focus:** Containerising the completed FastAPI application using Docker to ensure consistent and reproducible execution across environments.
+**Current focus:** Finalise and push the Docker configuration and documentation, then begin AWS cloud deployment.
 
 [View detailed project progress tracker](progress.md)
 
@@ -43,10 +42,12 @@ The final model uses a combination of random undersampling, SMOTE oversampling, 
 
 The final model achieved approximately a **62% relative improvement in F1 score** over the baseline model.
 
+The holdout set was used during model development, so these results should not be interpreted as a fully independent estimate of future production performance.
+
 ## Technology stack
 
 ### Machine learning
-- Python 3.13.14
+- Python 3.13
 - NumPy
 - Pandas
 - Scikit-learn
@@ -70,8 +71,8 @@ The final model achieved approximately a **62% relative improvement in F1 score*
 - FastAPI TestClient
 - HTTPX2
 
-### Deployment
-- Docker (in progress)
+### Containerisation and deployment
+- Docker
 - AWS (planned)
 
 ### Version control
@@ -80,7 +81,7 @@ The final model achieved approximately a **62% relative improvement in F1 score*
 
 ## Project structure
 
-This project uses a structured framework inspired by Cookiecutter Data Science, separating datasets, experimentation, trained model artefacts, application source code and automated tests.
+The project uses a structured framework inspired by Cookiecutter Data Science, separating datasets, experimentation, trained model artefacts, application source code and automated tests.
 
 ```text
 ├── data/
@@ -101,13 +102,18 @@ This project uses a structured framework inspired by Cookiecutter Data Science, 
 │   └── schemas.py
 ├── tests/
 │   └── test_api.py
+├── .dockerignore
 ├── .gitignore
+├── Dockerfile
 ├── GIT_WORKFLOW.md
 ├── LICENSE
 ├── progress.md
-├── requirements.txt
-└── README.md
+├── README.md
+├── requirements-api.txt
+└── requirements.txt
 ```
+
+The production Docker image contains the API source code, trained model artefacts and runtime dependencies. The dataset, notebooks and automated tests are excluded from the production image.
 
 ## Setup
 
@@ -120,7 +126,7 @@ cd credit-card-fraud-detection
 
 ### 2. Create a virtual environment
 
-Python 3.13.14 was used during development and testing.
+Python 3.13.14 was used during local development and testing.
 
 ```bash
 python -m venv .venv
@@ -190,7 +196,7 @@ The prediction endpoint accepts 30 numerical transaction features:
 
 Incoming transactions are validated using Pydantic before being converted into a single-row Pandas DataFrame.
 
-The trained machine learning pipeline generates a decision score using `decision_function()`, which is compared against the saved optimised decision threshold of approximately 0.1792.
+The trained machine learning pipeline generates a decision score using `decision_function()`, which is compared against the saved optimised decision threshold of approximately `0.1792`.
 
 Example response:
 
@@ -222,11 +228,67 @@ The API implements the following validation and error handling mechanisms:
 - Model or threshold unavailability returns HTTP 503.
 - The health endpoint remains independent of model readiness.
 
+## Running the API with Docker
+
+The API is packaged into a Docker image based on `python:3.13-slim`. The image includes the pinned runtime dependencies, application source code and trained model artefacts.
+
+The container runs FastAPI using Uvicorn on port `8000` and uses a dedicated non-root `app` user (UID 100).
+
+### 1. Build the image
+
+Run from the project root:
+
+```bash
+docker build -t credit-card-fraud-api .
+```
+
+### 2. Start the container
+
+```bash
+docker run -d --name fraud-api -p 8000:8000 credit-card-fraud-api
+```
+
+The API is now available at:
+
+- Swagger UI: http://localhost:8000/docs
+- Health check: http://localhost:8000/health
+- Readiness check: http://localhost:8000/ready
+
+### 3. Inspect the running container
+
+```bash
+docker ps
+docker logs --tail 20 fraud-api
+docker exec fraud-api id
+```
+
+The final command verifies the runtime user. The expected output identifies UID `100` and user `app`.
+
+### 4. Stop and remove the container
+
+```bash
+docker stop fraud-api
+docker rm fraud-api
+```
+
+### Docker image inspection
+
+Useful commands:
+
+```bash
+docker image ls credit-card-fraud-api
+docker history credit-card-fraud-api
+```
+
+In the current local build, Docker reported 664 MB of local disk usage and 152 MB of image content size. These are different Docker storage measurements. The largest layer in the image history was the 378 MB runtime dependency installation layer, reflecting the scientific Python and machine learning libraries.
+
+The image was reviewed for potential size optimisation. No dependencies were removed because they are required by the application and saved model environment.
+
 ## Automated testing
 
 The application includes an automated testing suite implemented using Pytest and FastAPI TestClient.
 
-Run all API tests from the project root:
+Run all API tests locally from the project root:
 
 ```bash
 python -m pytest tests/test_api.py -v
@@ -242,12 +304,12 @@ The tests do not require a running Uvicorn server or access to the original data
 | Legitimate and fraudulent predictions | 2 | Passed |
 | Transaction input validation | 9 | Passed |
 | Model unavailability | 2 | Passed |
-| Total | 16 | Passed |
+| **Total** | **16** | **Passed** |
 
 ### Latest local test results
 
 ![Tests](https://img.shields.io/badge/Tests-16%2F16%20Passed-brightgreen)
-![Warnings](https://img.shields.io/badge/Warnings-0-brightgreen)
+![Warnings](https://img.shields.io/badge/Local%20test%20warnings-0-brightgreen)
 
 - Tests passed: 16
 - Tests failed: 0
@@ -257,17 +319,41 @@ The tests do not require a running Uvicorn server or access to the original data
 
 Model unavailability is simulated using Pytest monkeypatch, allowing temporary modification of application state without permanently altering the trained model or application code.
 
-The testing suite verifies API behaviour, input validation, prediction outputs and error handling.
+### Running the automated tests inside Docker
+
+The production image deliberately excludes the `tests/` directory and testing dependencies. The following commands mount the local tests into a temporary container and install the testing tools there. The `--user root` override applies only to this disposable test container so it can install the test packages; the actual API container continues to run as the non-root `app` user.
+
+PowerShell:
+
+```powershell
+docker run --rm `
+  --user root `
+  --mount "type=bind,source=$((Resolve-Path .\tests).Path),target=/app/tests,readonly" `
+  --entrypoint sh `
+  credit-card-fraud-api `
+  -c "pip install --no-cache-dir pytest httpx2==2.18.0 && python -m pytest -q"
+```
+
+Linux or macOS:
+
+```bash
+docker run --rm \
+  --user root \
+  --mount "type=bind,source=$(pwd)/tests,target=/app/tests,readonly" \
+  --entrypoint sh \
+  credit-card-fraud-api \
+  -c "pip install --no-cache-dir pytest httpx2==2.18.0 && python -m pytest -q"
+```
+
+The latest run against the updated non-root production image passed all 16 tests. It reported one upstream OpenTelemetry deprecation warning from FastAPI telemetry; this did not cause a test failure.
 
 ## Reproducibility
 
-The project uses pinned dependency versions in `requirements.txt`.
+The project uses pinned dependency versions in `requirements.txt` and a separate `requirements-api.txt` for the production container.
 
-The notebook and API environments have been checked to ensure matching Python and machine learning dependency versions.
+The notebook and API environments have been checked to ensure matching Python and machine learning dependency versions. The saved machine learning pipeline includes preprocessing and the trained classifier, while the optimised decision threshold is stored separately.
 
-The saved machine learning pipeline includes preprocessing and the trained classifier, while the optimised decision threshold is stored separately.
-
-Clean-environment and cross-platform reproducibility will be verified during Docker containerisation.
+The API and automated tests have been run inside Docker's Linux environment. This verifies execution in the containerised Linux environment, but the project has not yet been independently tested on a separate physical machine or CI runner.
 
 ## Limitations
 
@@ -278,11 +364,10 @@ Clean-environment and cross-platform reproducibility will be verified during Doc
 - Decision scores are not calibrated fraud probabilities.
 - Automated API tests verify application behaviour rather than overall model generalisation.
 - Further testing is required before deployment in a real financial environment.
+- The API has not yet been deployed to AWS or configured with production cloud security, monitoring or access controls.
 
 ## Project status
 
-This project is currently under active development.
+The machine learning development, model serialisation, FastAPI application, automated testing and Docker containerisation implementation are complete.
 
-The machine learning development, model serialisation, FastAPI application and planned automated testing stages are complete.
-
-The next stage is Docker containerisation, followed by AWS cloud deployment, monitoring, security and portfolio finalisation.
+The final Git commit/push is the remaining task before AWS cloud deployment. The next major phase is to publish the container image to a registry, deploy the API to AWS, and configure monitoring and basic API security.
