@@ -197,11 +197,116 @@
 
 ## Phase 9: AWS cloud deployment
 - [ ] Select appropriate AWS deployment service
+  - [ ] Use AWS Lambda with a public Lambda Function URL.
+  - [ ] Store the container image in a private Amazon ECR repository.
+  - [ ] Deploy in the London region (`eu-west-2`).
+  - [ ] Use the AWS Python 3.13 Lambda container base image.
+  - [ ] Use Mangum to adapt the existing FastAPI application to Lambda.
+  - [ ] Do not use ECS, Fargate, EC2, Lightsail or API Gateway.
+  - [ ] Prioritise the AWS Free Tier and avoid fixed monthly infrastructure costs.
+
 - [ ] Configure cloud infrastructure
+  - [ ] Check AWS account status, billing settings and Free Tier eligibility.
+  - [ ] Install and configure AWS CLI.
+  - [ ] Configure the AWS region as `eu-west-2`.
+  - [ ] Create a private ECR repository.
+  - [ ] Create a separate `Dockerfile.lambda` while preserving the existing Dockerfile for local deployment.
+  - [ ] Create `requirements-lambda.txt` with the existing API dependencies and a pinned Mangum version.
+  - [ ] Add a Lambda handler to `src/main.py` without changing the existing FastAPI endpoints or prediction logic.
+  - [ ] Build the Lambda container image for `x86_64`.
+  - [ ] Push the image to ECR.
+  - [ ] Create the Lambda function using the ECR image.
+  - [ ] Configure Lambda memory to 2,048 MB.
+  - [ ] Configure Lambda timeout to 30 seconds.
+  - [ ] Configure reserved concurrency to 100.
+  - [ ] Keep provisioned concurrency disabled.
+  - [ ] Create a public Lambda Function URL with authentication type `NONE`.
+  - [ ] Configure the minimum IAM permissions required.
+
 - [ ] Deploy containerised application
+  - [ ] Test the Lambda container locally before deployment.
+  - [ ] Deploy the application using the ECR container image.
+  - [ ] Confirm the Lambda function starts successfully.
+  - [ ] Confirm the existing FastAPI application works through the Mangum adapter.
+  - [ ] Verify that the trained model files are included and load correctly.
+  - [ ] Confirm the public Function URL is accessible.
+
 - [ ] Test live prediction endpoint
+  - [ ] Test `/`, `/docs` and `/openapi.json`.
+  - [ ] Test `/health` and `/ready`.
+  - [ ] Submit a legitimate transaction to `/predict/`.
+  - [ ] Submit a known fraudulent transaction to `/predict/`.
+  - [ ] Confirm live predictions match the existing local API.
+  - [ ] Test invalid inputs, missing features, NaN and infinity.
+  - [ ] Measure cold-start and normal request times.
+  - [ ] Test simultaneous requests and confirm the API handles expected traffic.
+  - [ ] Verify excess concurrent requests are throttled rather than causing uncontrolled scaling.
+
 - [ ] Configure logging and monitoring
+  - [ ] Enable CloudWatch logging.
+  - [ ] Set log retention to 7 days.
+  - [ ] Monitor Lambda invocations, duration, errors, throttles and concurrency.
+  - [ ] Avoid logging transaction payloads or sensitive information.
+  - [ ] Create a $5 AWS Budget alert.
+  - [ ] Configure notifications for unexpected spending and usage.
+  - [ ] Monitor ECR storage and DynamoDB usage.
+  - [ ] Avoid expensive monitoring features such as Container Insights.
+
 - [ ] Implement basic API security
+  - [ ] Keep the public API accessible without authentication so recruiters can test it.
+  - [ ] Retain existing strict Pydantic input validation.
+  - [ ] Restrict IAM permissions to only the resources required.
+  - [ ] Keep the quota controller private and inaccessible through a public URL.
+  - [ ] Avoid exposing stack traces, credentials or internal infrastructure details.
+  - [ ] Configure CORS only if required.
+  - [ ] Implement an automatic monthly API usage limit to protect against bots and malicious requests.
+
+- [ ] Implement automatic monthly usage protection
+  - [ ] Set a hard monthly limit of **5,000 total public API requests**.
+  - [ ] Count requests to all public endpoints, including `/`, `/docs`, `/openapi.json`, `/health`, `/ready` and `/predict/`.
+  - [ ] Create a DynamoDB table to track monthly request usage.
+  - [ ] Use a UTC month key (`YYYY-MM`) so each month has a separate counter.
+  - [ ] Implement an atomic conditional DynamoDB update to prevent simultaneous requests bypassing the limit.
+  - [ ] Reject requests once the monthly limit has been reached.
+  - [ ] Ensure requests exceeding the limit cannot execute the fraud detection model.
+  - [ ] If DynamoDB is unavailable, fail closed and do not process predictions.
+  - [ ] Create a separate private quota-controller Lambda.
+  - [ ] When the limit is reached, invoke the quota controller to set the public API Lambda's reserved concurrency to `0`.
+  - [ ] Ensure further requests receive HTTP `429` and the model cannot be invoked.
+  - [ ] Create an EventBridge Scheduler rule to run at `00:00 UTC` on the first day of every month.
+  - [ ] Have the scheduler invoke the quota controller to restore reserved concurrency to `100`.
+  - [ ] Use the new UTC month key for the fresh 5,000-request allowance.
+  - [ ] Configure monitoring and alerts for failed shutdown or reset operations.
+
+- [ ] Test automatic usage protection before making the API public
+  - [ ] Temporarily reduce the monthly limit to 5 requests.
+  - [ ] Submit five requests and confirm they are accepted.
+  - [ ] Submit another request and confirm it is rejected.
+  - [ ] Verify the quota controller sets reserved concurrency to `0`.
+  - [ ] Verify the public Function URL rejects further requests.
+  - [ ] Manually invoke the reset controller.
+  - [ ] Confirm reserved concurrency returns to `100`.
+  - [ ] Confirm a fresh monthly counter is used.
+  - [ ] Restore the production limit to 5,000 requests.
+  - [ ] Verify the monthly EventBridge schedule is enabled.
+
+- [ ] Monitor AWS costs and free-tier usage
+  - [ ] Account for the Lambda free allowance of 1 million requests and 400,000 GB-seconds per month.
+  - [ ] At 2 GB memory and a 30-second timeout, account for a maximum of 300,000 GB-seconds across 5,000 requests.
+  - [ ] Keep provisioned concurrency disabled.
+  - [ ] Keep the API's monthly request limit at 5,000.
+  - [ ] Monitor DynamoDB, ECR and CloudWatch charges separately.
+  - [ ] Remember that AWS Budget alerts are notifications, not guaranteed spending caps.
+  - [ ] Ensure no unnecessary AWS resources are left running.
+
+- [ ] Update documentation and finalise deployment
+  - [ ] Add the live API URL to the GitHub README.
+  - [ ] Document the AWS architecture and deployment process.
+  - [ ] Document the 5,000-request monthly limit and automatic reset.
+  - [ ] Include example API requests and responses.
+  - [ ] Ensure no AWS credentials or secrets are committed to GitHub.
+  - [ ] Perform a final end-to-end test using the public URL.
+  - [ ] Confirm the API is publicly accessible and the automatic shutdown and monthly reset work correctly.
 
 ## Phase 10: portfolio and project finalisation
 - [ ] Create comprehensive final GitHub README after deployment
