@@ -1,0 +1,21 @@
+{
+  "Version": "2008-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowLambdaImageRetrieval",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "lambda.amazonaws.com"
+      },
+      "Action": [
+        "ecr:BatchGetImage",
+        "ecr:GetDownloadUrlForLayer"
+      ],
+      "Condition": {
+        "ArnLike": {
+          "aws:sourceArn": "arn:aws:lambda:eu-west-2:985636103888:function:*"
+        }
+      }
+    }
+  ]
+}

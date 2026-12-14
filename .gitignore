@@ -22,3 +22,6 @@ env/
 # IDE files
 .vscode/
 .idea/
+
+# Generated AWS deployment packages
+quota-controller.zip
