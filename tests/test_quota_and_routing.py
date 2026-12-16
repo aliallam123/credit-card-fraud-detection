@@ -93,3 +93,56 @@ def test_quota_middleware_fails_closed_when_unconfigured_in_lambda(monkeypatch):
     response = client.post("/predict", json=sample_transaction, follow_redirects=False)
     assert response.status_code == 503
     assert response.json() == {"detail": "Quota protection is not configured"}
+
+
+def test_cors_preflight_skips_quota_and_allows_github_pages(monkeypatch):
+    calls = []
+
+    class FakeDynamoDB:
+        def update_item(self, **kwargs):
+            calls.append(kwargs)
+            return {}
+
+    monkeypatch.setattr(main, "QUOTA_TABLE_NAME", "FraudDetectionMonthlyQuota")
+    monkeypatch.setattr(main, "dynamodb", FakeDynamoDB())
+
+    response = client.options(
+        "/predict/",
+        headers={
+            "Origin": "https://aliallam123.github.io",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "Content-Type",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers.get("access-control-allow-origin") == "https://aliallam123.github.io"
+    assert calls == []
+
+
+def test_cors_headers_present_on_429_and_localhost_blocked_for_untrusted_origin(monkeypatch):
+    class LimitReachedDynamoDB:
+        def update_item(self, **kwargs):
+            raise main.ClientError(
+                {"Error": {"Code": "ConditionalCheckFailedException"}},
+                "UpdateItem",
+            )
+
+    monkeypatch.setattr(main, "QUOTA_TABLE_NAME", "FraudDetectionMonthlyQuota")
+    monkeypatch.setattr(main, "dynamodb", LimitReachedDynamoDB())
+
+    local_resp = client.post(
+        "/predict/",
+        json=sample_transaction,
+        headers={"Origin": "http://127.0.0.1:5500"},
+    )
+    assert local_resp.status_code == 429
+    assert local_resp.headers.get("access-control-allow-origin") == "http://127.0.0.1:5500"
+
+    untrusted_resp = client.post(
+        "/predict/",
+        json=sample_transaction,
+        headers={"Origin": "https://untrusted.example"},
+    )
+    assert untrusted_resp.status_code == 429
+    assert "access-control-allow-origin" not in untrusted_resp.headers
+

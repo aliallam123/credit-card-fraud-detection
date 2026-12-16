@@ -7,6 +7,7 @@ import joblib
 import pandas as pd
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from src.schemas import Transaction
@@ -115,6 +116,17 @@ async def monthly_quota_middleware(request: Request, call_next):
         )
 
     return await call_next(request)
+
+
+# Register after monthly_quota_middleware so CORS is outermost: preflight OPTIONS
+# skips DynamoDB quota counting and 429/503 responses still carry CORS headers.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://aliallam123.github.io"],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 
 @app.post("/predict/")

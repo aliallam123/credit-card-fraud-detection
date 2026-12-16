@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Card Fraud Detection — Live AWS Inference</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">ML</div>
+        <div>
+          <h1>Credit Card Fraud Detection</h1>
+          <p class="subtitle">Hybrid SMOTE + Polynomial SVC · AWS Lambda (<code>eu-west-2</code>)</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="apiStatusPill" class="status-pill status-checking" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="apiStatusText">Checking API…</span>
+        </div>
+        <button id="refreshStatusBtn" type="button" class="btn btn-ghost btn-sm" title="Re-check /health and /ready">
+          Refresh
+        </button>
+        <a
+          id="docsLink"
+          href="https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws/docs"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost btn-sm"
+        >
+          API Docs ↗
+        </a>
+        <a
+          href="https://github.com/aliallam123/credit-card-fraud-detection"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost btn-sm"
+        >
+          GitHub ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="card form-card" aria-labelledby="formHeading">
+      <div class="card-header">
+        <div>
+          <h2 id="formHeading">Transaction Features</h2>
+          <p class="muted">Enter all 30 numerical features or load a sample transaction to test live AWS inference.</p>
+        </div>
+      </div>
+
+      <div class="preset-bar" role="group" aria-label="Sample presets">
+        <button id="presetLegitBtn" type="button" class="btn btn-secondary">Load Legitimate Sample</button>
+        <button id="presetFraudBtn" type="button" class="btn btn-secondary">Load Fraudulent Sample</button>
+        <button id="toggleJsonBtn" type="button" class="btn btn-ghost">Paste JSON</button>
+        <button id="resetFormBtn" type="button" class="btn btn-ghost">Reset Zeros</button>
+      </div>
+
+      <div id="jsonDrawer" class="json-drawer hidden">
+        <label for="jsonInput" class="field-label">Paste 30-feature transaction JSON</label>
+        <textarea
+          id="jsonInput"
+          rows="5"
+          spellcheck="false"
+          placeholder='{"Time": 0, "V1": 0, ..., "V28": 0, "Amount": 0}'
+        ></textarea>
+        <div class="json-drawer-actions">
+          <button id="applyJsonBtn" type="button" class="btn btn-primary btn-sm">Apply JSON to Form</button>
+          <span id="jsonError" class="inline-error" role="alert"></span>
+        </div>
+      </div>
+
+      <form id="predictForm" novalidate>
+        <div class="section-label">Transaction Metadata</div>
+        <div class="meta-grid">
+          <div class="field">
+            <label for="field-Time" class="field-label">
+              Time <span class="field-hint">(seconds ≥ 0)</span>
+            </label>
+            <input id="field-Time" name="Time" type="number" step="any" min="0" value="0" required />
+          </div>
+          <div class="field">
+            <label for="field-Amount" class="field-label">
+              Amount <span class="field-hint">(≥ 0)</span>
+            </label>
+            <input id="field-Amount" name="Amount" type="number" step="any" min="0" value="0" required />
+          </div>
+        </div>
+
+        <div class="section-label-row">
+          <span class="section-label">PCA-Transformed Features (V1 – V28)</span>
+          <span class="muted small">Strongest fraud signals highlighted: V10, V12, V14, V17</span>
+        </div>
+        <div id="pcaGrid" class="pca-grid"></div>
+
+        <div id="formValidationError" class="alert alert-error hidden" role="alert"></div>
+
+        <div class="submit-row">
+          <button id="submitBtn" type="submit" class="btn btn-primary btn-lg">
+            <span id="submitSpinner" class="spinner hidden" aria-hidden="true"></span>
+            <span id="submitLabel">Run Fraud Prediction</span>
+          </button>
+          <span class="muted small">Protected by a 5,000 requests/month DynamoDB cap.</span>
+        </div>
+      </form>
+
+      <details class="endpoint-details">
+        <summary>API Endpoint Settings</summary>
+        <div class="endpoint-body">
+          <label for="apiBaseInput" class="field-label">Backend Base URL</label>
+          <div class="endpoint-controls">
+            <input
+              id="apiBaseInput"
+              type="url"
+              value="https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws"
+            />
+            <button id="useAwsBtn" type="button" class="btn btn-ghost btn-sm">AWS Live</button>
+            <button id="useLocalBtn" type="button" class="btn btn-ghost btn-sm">Local :8000</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <aside class="sidebar">
+      <section class="card result-card" aria-labelledby="resultHeading" aria-live="polite">
+        <div class="card-header">
+          <h2 id="resultHeading">Prediction Output</h2>
+        </div>
+
+        <div id="resultIdle" class="result-state">
+          <div class="empty-box">
+            <p class="empty-title">Ready to evaluate a transaction</p>
+            <p class="muted">
+              Select <strong>Load Legitimate Sample</strong> or <strong>Load Fraudulent Sample</strong>, or enter custom
+              feature values and click <strong>Run Fraud Prediction</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div id="resultLoading" class="result-state hidden">
+          <div class="loading-box">
+            <div class="spinner spinner-lg" aria-hidden="true"></div>
+            <p class="loading-title">Calling AWS Lambda…</p>
+            <p class="muted small">
+              The first request after idle may take a few seconds while the container cold-starts and loads the model.
+            </p>
+          </div>
+        </div>
+
+        <div id="resultError" class="result-state hidden" role="alert">
+          <div class="alert alert-error">
+            <strong id="errorTitle">Request Failed</strong>
+            <p id="errorMessage"></p>
+          </div>
+        </div>
+
+        <div id="resultSuccess" class="result-state hidden">
+          <div id="verdictBanner" class="verdict-banner">
+            <div>
+              <span id="verdictEyebrow" class="verdict-eyebrow">CLASSIFICATION</span>
+              <h3 id="verdictLabel">—</h3>
+            </div>
+            <span id="verdictCode" class="verdict-code">—</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <span class="metric-label">Prediction</span>
+              <strong id="metricPrediction" class="metric-value">—</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">is_fraud</span>
+              <strong id="metricIsFraud" class="metric-value">—</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Decision Score</span>
+              <strong id="metricScore" class="metric-value">—</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Latency</span>
+              <strong id="metricLatency" class="metric-value">—</strong>
+            </div>
+          </div>
+
+          <div class="threshold-card">
+            <div class="threshold-header">
+              <span>Decision score vs. threshold (<code>0.1792</code>)</span>
+              <span id="thresholdDelta" class="muted small">—</span>
+            </div>
+            <div class="gauge-track" aria-hidden="true">
+              <div class="gauge-threshold-marker" title="Threshold: 0.1792"></div>
+              <div id="gaugeMarker" class="gauge-score-marker"></div>
+            </div>
+            <div class="gauge-labels">
+              <span>&lt; 0.1792 (Legitimate)</span>
+              <span>≥ 0.1792 (Fraud)</span>
+            </div>
+          </div>
+
+          <p class="muted small note-text">
+            Note: The decision score is the raw SVM <code>decision_function()</code> output, not a calibrated fraud
+            probability.
+          </p>
+
+          <details class="raw-json-details">
+            <summary>Raw JSON Response</summary>
+            <pre id="rawJsonOutput"></pre>
+          </details>
+        </div>
+      </section>
+
+      <section class="card info-card">
+        <h3>Architecture &amp; Safeguards</h3>
+        <ul class="info-list">
+          <li><strong>Model:</strong> RobustScaler + Under-sampling (1:10) + SMOTE (1:1) + Polynomial SVC</li>
+          <li><strong>Holdout F1 / Recall:</strong> 0.6961 F1 · 72.45% recall · 66.98% precision</li>
+          <li><strong>Input Guard:</strong> Strict Pydantic validation (30 features, non-negative Time/Amount, no NaN/Inf)</li>
+          <li><strong>Cost Cap:</strong> Atomic DynamoDB monthly counter limited to 5,000 requests (<code>HTTP 429</code>)</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

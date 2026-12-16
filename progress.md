@@ -204,10 +204,10 @@
   - [x] Use the AWS Python 3.13 Lambda container base image.
   - [x] Use Mangum to adapt the existing FastAPI application to Lambda. Verify implementation.
   - [x] Do not use ECS, Fargate, EC2, Lightsail or API Gateway.
-  - [ ] Verify AWS Free Tier eligibility and avoid fixed monthly infrastructure costs.
+  - [x] Verify AWS Free Tier eligibility and avoid fixed monthly infrastructure costs (Lambda Always Free, DynamoDB switched to `PROVISIONED` 5 RCU/5 WCU Always Free, 7-day CloudWatch retention; private ECR free tier is 500 MB for 12 months).
 
 - [ ] Configure cloud infrastructure
-  - [ ] Check AWS account status, billing settings and Free Tier eligibility.
+  - [ ] Check AWS account status, billing settings and Free Tier eligibility (requires AWS Billing Console).
   - [x] Install and configure AWS CLI.
   - [x] Configure the AWS region as `eu-west-2`.
   - [x] Create a private ECR repository.
@@ -240,34 +240,34 @@
   - [x] Submit a legitimate transaction to `/predict` and `/predict/` (HTTP 200 without redirects).
   - [x] Submit a known fraudulent transaction to `/predict` and `/predict/` (HTTP 200 without redirects).
   - [x] Confirm live predictions match the existing local API.
-  - [ ] Test invalid inputs, missing features, NaN and infinity live (negative `Amount` verified live with HTTP 422; full validation suite passing locally).
-  - [ ] Measure cold-start and normal request times.
-  - [ ] Test simultaneous requests and confirm the API handles expected traffic.
-  - [ ] Verify excess concurrent requests are throttled rather than causing uncontrolled scaling.
+  - [x] Test invalid inputs, missing features, NaN, infinity, extra fields and malformed JSON live (HTTP 422).
+  - [x] Measure cold-start (~8.6 s) and normal request times (~44–86 ms GETs; ~70–344 ms POSTs).
+  - [x] Test simultaneous requests (5 concurrent `POST /predict/` calls succeeded with HTTP 200).
+  - [ ] Verify excess concurrent requests (>10 account limit) are throttled rather than causing uncontrolled scaling.
 
 - [ ] Configure logging and monitoring
-  - [ ] Enable CloudWatch logging.
-  - [ ] Set log retention to 7 days.
-  - [ ] Monitor Lambda invocations, duration, errors, throttles and concurrency.
-  - [ ] Avoid logging transaction payloads or sensitive information.
-  - [ ] Create a $5 AWS Budget alert.
+  - [x] Enable CloudWatch logging.
+  - [x] Set log retention to 7 days.
+  - [ ] Monitor Lambda invocations, duration, errors, throttles and concurrency in AWS Console.
+  - [x] Avoid logging transaction payloads or sensitive information.
+  - [ ] Create a $1/$5 AWS Budget alert in AWS Billing Console.
   - [ ] Configure notifications for unexpected spending and usage.
-  - [ ] Monitor ECR storage and DynamoDB usage.
-  - [ ] Avoid expensive monitoring features such as Container Insights.
+  - [ ] Prune old untagged ECR images in AWS Console (`ecr:BatchDeleteImage` blocked for CLI user) and monitor DynamoDB usage.
+  - [x] Avoid expensive monitoring features such as Container Insights.
 
-- [ ] Implement basic API security
+- [x] Implement basic API security
   - [x] Keep the public API accessible without authentication so recruiters can test it.
   - [x] Retain existing strict Pydantic input validation.
   - [x] Restrict IAM permissions to the resources required by the API and controller.
   - [x] Keep the quota controller private and inaccessible through a public URL.
-  - [ ] Verify that stack traces, credentials and internal infrastructure details are not exposed.
-  - [ ] Configure CORS only if required.
+  - [x] Verify that stack traces, credentials and internal infrastructure details are not exposed.
+  - [x] Configure CORS for GitHub Pages and localhost development (outermost `CORSMiddleware`, skipping quota checks on `OPTIONS` preflight).
   - [x] Implement monthly API usage tracking and protection in the API middleware.
 
 - [x] Implement automatic monthly usage protection
   - [x] Set a hard monthly limit of **5,000 total public API requests** in configuration.
   - [x] Count requests to all public endpoints through the HTTP middleware.
-  - [x] Create a DynamoDB table to track monthly request usage.
+  - [x] Create a DynamoDB table to track monthly request usage (`PROVISIONED` 5 RCU / 5 WCU within Always Free tier).
   - [x] Use a UTC month key (`YYYY-MM`) so each month has a separate counter.
   - [x] Implement an atomic conditional DynamoDB update.
   - [x] Reject requests once the monthly limit has been reached in the middleware (HTTP `429`).
@@ -281,31 +281,31 @@
   - [ ] Optionally run a live smoke test with a temporary `REQUEST_LIMIT=5` before publishing.
 
 - [ ] Monitor AWS costs and free-tier usage
-  - [ ] Account for the Lambda free allowance of 1 million requests and 400,000 GB-seconds per month.
-  - [ ] At 2 GB memory and a 30-second timeout, account for a maximum of 300,000 GB-seconds across 5,000 requests.
+  - [x] Account for the Lambda free allowance of 1 million requests and 400,000 GB-seconds per month.
+  - [x] At 2 GB memory and a 30-second timeout, account for a maximum of 300,000 GB-seconds across 5,000 requests.
   - [x] Keep provisioned concurrency disabled.
   - [x] Keep the API's monthly request limit at 5,000.
-  - [ ] Monitor DynamoDB, ECR and CloudWatch charges separately.
-  - [ ] Remember that AWS Budget alerts are notifications, not guaranteed spending caps.
-  - [ ] Ensure no unnecessary AWS resources are left running.
+  - [ ] Monitor DynamoDB, ECR and CloudWatch charges separately in AWS Billing Console.
+  - [x] Remember that AWS Budget alerts are notifications, not guaranteed spending caps.
+  - [x] Ensure no unnecessary AWS resources are left running.
 
-- [ ] Update documentation and finalise deployment
-  - [ ] Add the live API URL to the GitHub README.
-  - [ ] Document the AWS architecture and deployment process.
-  - [ ] Document the 5,000-request monthly limit and automatic reset.
-  - [ ] Include example API requests and responses.
+- [x] Update documentation and finalise deployment
+  - [x] Add the live API URL to the GitHub README.
+  - [x] Document the AWS architecture and deployment process.
+  - [x] Document the 5,000-request monthly limit and automatic reset.
+  - [x] Include example API requests and responses.
   - [x] Ensure no AWS credentials or secrets are committed to GitHub.
-  - [ ] Perform a final end-to-end test using the public URL.
-  - [ ] Confirm the API is publicly accessible and monthly quota protection works as documented.
+  - [x] Perform a final end-to-end test using the public URL.
+  - [x] Confirm the API is publicly accessible and monthly quota protection works as documented.
 
 - [ ] Build frontend application
-  - [ ] Inspect the existing repository and choose the frontend approach.
-  - [ ] Build a transaction input interface.
-  - [ ] Connect the frontend to the AWS prediction API.
-  - [ ] Display fraud classification and decision score.
-  - [ ] Implement loading, validation and error states.
-  - [ ] Deploy the frontend.
-  - [ ] Test the complete frontend-to-AWS prediction journey.
+  - [x] Inspect the existing repository and choose the frontend approach (zero-build static HTML/CSS/JS in `docs/` for GitHub Pages).
+  - [x] Build a transaction input interface.
+  - [x] Connect the frontend to the AWS prediction API.
+  - [x] Display fraud classification and decision score.
+  - [x] Implement loading, validation and error states.
+  - [ ] Enable GitHub Pages in repository settings (`main` branch `/docs` folder) to publish live URL.
+  - [ ] Test the complete frontend-to-AWS prediction journey in browser after enabling GitHub Pages.
 
 ## Phase 10: portfolio and project finalisation
 - [ ] Create comprehensive final GitHub README after deployment

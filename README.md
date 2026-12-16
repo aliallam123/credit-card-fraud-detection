@@ -1,12 +1,18 @@
 # Credit Card Fraud Detection
 
-An end-to-end machine learning project to identify fraudulent credit card transactions, from exploratory data analysis and model optimisation to API development, Docker containerisation and planned AWS cloud deployment.
+An end-to-end machine learning project to identify fraudulent credit card transactions, from exploratory data analysis and model optimisation to a containerised FastAPI service deployed on AWS Lambda with DynamoDB monthly quota protection and a static web frontend.
+
+## Live demo & API
+
+- **Live AWS API (Lambda Function URL, `eu-west-2`):** https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws
+- **Swagger UI:** https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws/docs
+- **Frontend (`docs/` for GitHub Pages):** https://aliallam123.github.io/credit-card-fraud-detection/ *(enable GitHub Pages from `main` → `/docs` in repository settings)*
 
 ## Project progress
 
-![Project Progress](https://img.shields.io/badge/Progress-75%25-brightgreen?style=for-the-badge)
+![Project Progress](https://img.shields.io/badge/Progress-89%25-brightgreen?style=for-the-badge)
 
-**███████████████░░░░░ 75%**
+**██████████████████░░ 89%**
 
 | Phase | Status |
 |---|---|
@@ -17,11 +23,11 @@ An end-to-end machine learning project to identify fraudulent credit card transa
 | 5. Final model evaluation | ✅ Complete |
 | 6. Model serialisation and notebook clean-up | ✅ Complete |
 | 7. FastAPI development | ✅ Complete |
-| 8. Docker containerisation | 🟡 Implementation complete, final commit pending |
-| 9. AWS cloud deployment | ⬜ Pending |
+| 8. Docker containerisation | ✅ Complete |
+| 9. AWS cloud deployment & frontend | 🟡 Backend live & frontend built (~89%); AWS Console alerts & GitHub Pages activation pending |
 | 10. Portfolio and project finalisation | ⬜ Pending |
 
-**Current focus:** Finalise and push the Docker configuration and documentation, then begin AWS cloud deployment.
+**Current focus:** Enable GitHub Pages for `docs/`, complete remaining AWS Console budget/monitoring checks, and finalise Phase 10 portfolio materials.
 
 [View detailed project progress tracker](progress.md)
 
@@ -60,20 +66,22 @@ The holdout set was used during model development, so these results should not b
 - Matplotlib
 - Seaborn
 
-### Application development
-- FastAPI
-- Uvicorn
-- Pydantic
-- Starlette
+### Application & frontend development
+- FastAPI, Starlette, Pydantic, Uvicorn
+- Mangum (ASGI adapter for AWS Lambda)
+- HTML5, CSS3, Vanilla JavaScript (`docs/`)
 
 ### Automated testing
 - Pytest
 - FastAPI TestClient
 - HTTPX2
 
-### Containerisation and deployment
-- Docker
-- AWS (planned)
+### Containerisation & AWS cloud
+- Docker (`Dockerfile` and `Dockerfile.lambda`)
+- AWS Lambda (`credit-card-fraud-api`, `eu-west-2`, Function URL)
+- Amazon ECR (private container registry)
+- Amazon DynamoDB (`FraudDetectionMonthlyQuota`, `PROVISIONED` 5 RCU / 5 WCU)
+- Amazon CloudWatch Logs (7-day retention)
 
 ### Version control
 - Git
@@ -81,12 +89,16 @@ The holdout set was used during model development, so these results should not b
 
 ## Project structure
 
-The project uses a structured framework inspired by Cookiecutter Data Science, separating datasets, experimentation, trained model artefacts, application source code and automated tests.
+The project uses a structured framework inspired by Cookiecutter Data Science, separating datasets, experimentation, trained model artefacts, application source code, the static frontend and automated tests.
 
 ```text
 ├── data/
 │   ├── processed/
 │   └── raw/
+├── docs/
+│   ├── app.js
+│   ├── index.html
+│   └── styles.css
 ├── models/
 │   ├── best_smote.joblib
 │   └── best_threshold.joblib
@@ -98,22 +110,26 @@ The project uses a structured framework inspired by Cookiecutter Data Science, s
 │   ├── models/
 │   ├── visualisation/
 │   ├── __init__.py
+│   ├── lambda_handler.py
 │   ├── main.py
 │   └── schemas.py
 ├── tests/
-│   └── test_api.py
+│   ├── test_api.py
+│   └── test_quota_and_routing.py
 ├── .dockerignore
 ├── .gitignore
 ├── Dockerfile
+├── Dockerfile.lambda
 ├── GIT_WORKFLOW.md
 ├── LICENSE
 ├── progress.md
 ├── README.md
 ├── requirements-api.txt
+├── requirements-lambda.txt
 └── requirements.txt
 ```
 
-The production Docker image contains the API source code, trained model artefacts and runtime dependencies. The dataset, notebooks and automated tests are excluded from the production image.
+The production Docker images contain only the API source code, trained model artefacts and runtime dependencies. The dataset, notebooks, static frontend (`docs/`) and automated tests are excluded from the images.
 
 ## Setup
 
@@ -284,40 +300,80 @@ In the current local build, Docker reported 664 MB of local disk usage and 152 M
 
 The image was reviewed for potential size optimisation. No dependencies were removed because they are required by the application and saved model environment.
 
+## AWS cloud deployment & web frontend
+
+The API is deployed as a containerised AWS Lambda function (`credit-card-fraud-api`) in `eu-west-2` using `Dockerfile.lambda`, `Mangum`, and a public Lambda Function URL (`AuthType: NONE`).
+
+- **Live API base URL:** `https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws`
+- **Container registry:** Private Amazon ECR (`credit-card-fraud-api:latest`, `x86_64`)
+- **Lambda configuration:** 2,048 MB memory, 30-second timeout, provisioned concurrency disabled, CloudWatch Logs retention set to 7 days
+- **Monthly quota protection:** An atomic conditional DynamoDB counter (`FraudDetectionMonthlyQuota`, `PROVISIONED` 5 RCU / 5 WCU, UTC key `YYYY-MM`) enforces a hard limit of **5,000 requests/month**, returning `HTTP 429` once exhausted (and failing closed with `HTTP 503` if DynamoDB is unreachable). The limit resets automatically when the UTC month rolls over.
+- **CORS:** Configured via FastAPI `CORSMiddleware` for `https://aliallam123.github.io` and local development (`localhost` / `127.0.0.1`) so browser `OPTIONS` preflight requests do not consume monthly DynamoDB quota.
+
+### Example live request
+
+Both `POST /predict` and `POST /predict/` are supported without redirects:
+
+```bash
+curl -X POST "https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws/predict/" \
+  -H "Content-Type: application/json" \
+  -d '{"Time":0,"V1":0,"V2":0,"V3":0,"V4":0,"V5":0,"V6":0,"V7":0,"V8":0,"V9":0,"V10":0,"V11":0,"V12":0,"V13":0,"V14":0,"V15":0,"V16":0,"V17":0,"V18":0,"V19":0,"V20":0,"V21":0,"V22":0,"V23":0,"V24":0,"V25":0,"V26":0,"V27":0,"V28":0,"Amount":0}'
+```
+
+Example response:
+
+```json
+{
+  "prediction": 0,
+  "is_fraud": false,
+  "decision_score": -0.9999830129137822
+}
+```
+
+### Running the web frontend locally
+
+The static frontend in `docs/` requires no build step and connects directly to the live AWS Lambda URL (with an optional toggle to point at `http://127.0.0.1:8000` for local Uvicorn/Docker testing):
+
+```bash
+python -m http.server -d docs 5500
+```
+
+Then open http://127.0.0.1:5500 in your browser. For GitHub Pages hosting, enable Pages from the `main` branch `/docs` folder in repository settings.
+
 ## Automated testing
 
 The application includes an automated testing suite implemented using Pytest and FastAPI TestClient.
 
-Run all API tests locally from the project root:
+Run all automated tests locally from the project root:
 
 ```bash
-python -m pytest tests/test_api.py -v
+python -m pytest -v
 ```
 
-The tests do not require a running Uvicorn server or access to the original dataset.
+The tests do not require a running Uvicorn server, AWS credentials, or access to the original dataset.
 
 ### Test coverage
 
-| Test category | Tests | Status |
-|---|---:|---|
-| Root, health and readiness endpoints | 3 | Passed |
-| Legitimate and fraudulent predictions | 2 | Passed |
-| Transaction input validation | 9 | Passed |
-| Model unavailability | 2 | Passed |
-| **Total** | **16** | **Passed** |
+| Test category | File | Tests | Status |
+|---|---|---:|---|
+| Root, health and readiness endpoints | `tests/test_api.py` | 3 | Passed |
+| Legitimate and fraudulent predictions | `tests/test_api.py` | 2 | Passed |
+| Transaction input validation | `tests/test_api.py` | 9 | Passed |
+| Model unavailability | `tests/test_api.py` | 2 | Passed |
+| Dual-route `/predict` & `/predict/`, quota middleware & CORS | `tests/test_quota_and_routing.py` | 10 | Passed |
+| **Total** | | **26** | **Passed** |
 
 ### Latest local test results
 
-![Tests](https://img.shields.io/badge/Tests-16%2F16%20Passed-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-26%2F26%20Passed-brightgreen)
 ![Warnings](https://img.shields.io/badge/Local%20test%20warnings-0-brightgreen)
 
-- Tests passed: 16
+- Tests passed: 26
 - Tests failed: 0
 - Warnings: 0
 - Dependency conflicts: 0
-- Execution time: approximately 2 seconds
 
-Model unavailability is simulated using Pytest monkeypatch, allowing temporary modification of application state without permanently altering the trained model or application code.
+Model unavailability and DynamoDB quota states are simulated using Pytest `monkeypatch`, allowing temporary modification of application state without permanently altering the trained model, AWS state, or application code.
 
 ### Running the automated tests inside Docker
 
@@ -345,15 +401,13 @@ docker run --rm \
   -c "pip install --no-cache-dir pytest httpx2==2.18.0 && python -m pytest -q"
 ```
 
-The latest run against the updated non-root production image passed all 16 tests. It reported one upstream OpenTelemetry deprecation warning from FastAPI telemetry; this did not cause a test failure.
-
 ## Reproducibility
 
-The project uses pinned dependency versions in `requirements.txt` and a separate `requirements-api.txt` for the production container.
+The project uses pinned dependency versions in `requirements.txt`, `requirements-api.txt` (local container), and `requirements-lambda.txt` (AWS Lambda container).
 
 The notebook and API environments have been checked to ensure matching Python and machine learning dependency versions. The saved machine learning pipeline includes preprocessing and the trained classifier, while the optimised decision threshold is stored separately.
 
-The API and automated tests have been run inside Docker's Linux environment. This verifies execution in the containerised Linux environment, but the project has not yet been independently tested on a separate physical machine or CI runner.
+The API, Lambda handler, and automated tests have been exercised both in local Python and containerised Linux environments as well as live on AWS Lambda.
 
 ## Limitations
 
@@ -363,11 +417,12 @@ The API and automated tests have been run inside Docker's Linux environment. Thi
 - Random splitting does not measure generalisation to future fraud patterns.
 - Decision scores are not calibrated fraud probabilities.
 - Automated API tests verify application behaviour rather than overall model generalisation.
-- Further testing is required before deployment in a real financial environment.
-- The API has not yet been deployed to AWS or configured with production cloud security, monitoring or access controls.
+- Further testing and production access controls are required before deployment in a real financial environment.
+- The live portfolio API is unauthenticated (`AuthType: NONE`) so recruiters can test it directly; monthly DynamoDB quota enforcement (`5,000` requests/month) protects against runaway model execution, though AWS Budgets notifications do not hard-cap invocations if traffic spikes past free-tier allowances.
 
 ## Project status
 
-The machine learning development, model serialisation, FastAPI application, automated testing and Docker containerisation implementation are complete.
+Phases 1–8 are complete, the AWS Lambda backend (with DynamoDB monthly quota protection, CloudWatch 7-day retention, and CORS) is live, and the static web frontend in `docs/` is built and ready for GitHub Pages activation.
 
-The final Git commit/push is the remaining task before AWS cloud deployment. The next major phase is to publish the container image to a registry, deploy the API to AWS, and configure monitoring and basic API security.
+Remaining manual console tasks to close Phase 9 before Phase 10 portfolio finalisation: enable GitHub Pages (`main` → `/docs`), add an AWS Budget billing alert, and prune older untagged ECR images via the AWS Console.
+

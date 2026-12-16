@@ -25,6 +25,9 @@ data/
 .vscode/
 .idea/
 
+# Static frontend
+docs/
+
 # Environment and temporary files
 .env
 .env.*
