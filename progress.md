@@ -207,9 +207,9 @@
   - [x] Verify AWS Free Tier eligibility and avoid fixed monthly infrastructure costs (Lambda Always Free, DynamoDB switched to `PROVISIONED` 5 RCU/5 WCU Always Free, 7-day CloudWatch retention; private ECR free tier is 500 MB for 12 months).
 
 - [ ] Configure cloud infrastructure
-  - [x] Check AWS account status, billing settings and Free Tier eligibility (requires AWS Billing Console).
+  - [ ] Check AWS account status, billing settings and Free Tier eligibility (requires AWS Billing Console).
   - [x] Access AWS Billing Console and review current account cost summary.
-  - [x] Confirm current month-to-date AWS spend ($0.02).
+  - [x] Confirm current month-to-date AWS spend ($0.02 as of 19 December 2026).
   - [x] Install and configure AWS CLI.
   - [x] Configure the AWS region as `eu-west-2`.
   - [x] Create a private ECR repository.
@@ -252,8 +252,10 @@
   - [x] Set log retention to 7 days.
   - [ ] Monitor Lambda invocations, duration, errors, throttles and concurrency in AWS Console.
   - [x] Avoid logging transaction payloads or sensitive information.
-  - [ ] Create a $1/$5 AWS Budget alert in AWS Billing Console.
-  - [ ] Configure notifications for unexpected spending and usage.
+  - [x] Create a $1 Zero-Spend Budget in AWS Billing Console.
+  - [x] Create a $5 monthly cost budget in AWS Billing Console.
+  - [x] Configure $5 budget alerts at 80% and 100% of actual spend, and 100% of forecasted spend.
+  - [ ] Verify email notification delivery for both budgets.
   - [ ] Prune old untagged ECR images in AWS Console (`ecr:BatchDeleteImage` blocked for CLI user) and monitor DynamoDB usage.
   - [x] Avoid expensive monitoring features such as Container Insights.
 
@@ -287,9 +289,10 @@
   - [x] At 2 GB memory and a 30-second timeout, account for a maximum of 300,000 GB-seconds across 5,000 requests.
   - [x] Keep provisioned concurrency disabled.
   - [x] Keep the API's monthly request limit at 5,000.
-  - [ ] Monitor DynamoDB, ECR and CloudWatch charges separately in AWS Billing Console.
+  - [x] Create AWS cost budgets to monitor unexpected expenditure.
   - [x] Remember that AWS Budget alerts are notifications, not guaranteed spending caps.
-  - [x] Ensure no unnecessary AWS resources are left running.
+  - [ ] Monitor DynamoDB, ECR and CloudWatch charges separately in AWS Billing Console.
+  - [ ] Ensure no unnecessary AWS resources are left running.
 
 - [x] Update documentation and finalise deployment
   - [x] Add the live API URL to the GitHub README.
@@ -300,14 +303,14 @@
   - [x] Perform a final end-to-end test using the public URL.
   - [x] Confirm the API is publicly accessible and monthly quota protection works as documented.
 
-- [ ] Build frontend application
+- [x] Build frontend application
   - [x] Inspect the existing repository and choose the frontend approach (zero-build static HTML/CSS/JS in `docs/` for GitHub Pages).
   - [x] Build a transaction input interface.
   - [x] Connect the frontend to the AWS prediction API.
   - [x] Display fraud classification and decision score.
   - [x] Implement loading, validation and error states.
-  - [ ] Enable GitHub Pages in repository settings (`main` branch `/docs` folder) to publish live URL.
-  - [ ] Test the complete frontend-to-AWS prediction journey in browser after enabling GitHub Pages.
+  - [x] Enable GitHub Pages in repository settings (`main` branch `/docs` folder) to publish live URL.
+  - [x] Test the complete frontend-to-AWS prediction journey in browser after enabling GitHub Pages.
 
 ## Phase 10: portfolio and project finalisation
 - [ ] Create comprehensive final GitHub README after deployment
