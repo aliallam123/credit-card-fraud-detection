@@ -28,53 +28,9 @@ An end-to-end machine learning project to identify fraudulent credit card transa
 
 ## System architecture
 
-The diagram below shows how the project moves from model development to AWS deployment and live inference. The same Mermaid source is stored in [`architecture/system-architecture.mmd`](architecture/system-architecture.mmd).
+The diagram below shows how the project moves from model development to AWS deployment and live inference. The image is stored in [`architecture/system-architecture.png`](architecture/system-architecture.png), and the Mermaid source is stored in [`architecture/system-architecture.mmd`](architecture/system-architecture.mmd).
 
-```mermaid
-flowchart TB
-    %% Credit Card Fraud Detection - system architecture
-
-    subgraph MD["1 · Model development"]
-        direction LR
-        A1["Credit card<br/>transactions dataset"] --> A2["Preprocessing<br/>RobustScaler on Time and Amount"]
-        A2 --> A3["Hybrid resampling<br/>Random undersampling + SMOTE"]
-        A3 --> A4["Tuned SVC<br/>GridSearchCV"]
-        A4 --> A5["Threshold optimisation<br/>Out-of-fold decision scores"]
-    end
-
-    subgraph DEP["2 · AWS deployment"]
-        direction LR
-        B1["FastAPI application<br/>+ Mangum adapter"] --> B2["Docker image<br/>Dockerfile.lambda"]
-        B2 --> B3["Amazon ECR<br/>Private registry"]
-        B3 --> B4["AWS Lambda<br/>Container function, eu-west-2"]
-    end
-
-    subgraph LIVE["3 · Live inference"]
-        direction LR
-        C1["GitHub Pages<br/>Static frontend"] --> C2["Lambda Function URL<br/>Public HTTPS endpoint"]
-        C2 --> C3["DynamoDB quota check<br/>5,000 requests per month"]
-        C3 --> C4["API validation<br/>Pydantic schema"]
-        C4 --> C5["Model prediction<br/>Score vs saved threshold"]
-        C5 --> C6["Result<br/>Class and decision score"]
-    end
-
-    MD -- "Saved model pipeline and threshold" --> DEP
-    DEP -- "Serves requests" --> LIVE
-
-    classDef model fill:#EDE9FE,stroke:#7C3AED,stroke-width:1.5px,color:#2E1065
-    classDef deploy fill:#FFEDD5,stroke:#EA580C,stroke-width:1.5px,color:#431407
-    classDef live fill:#DBEAFE,stroke:#2563EB,stroke-width:1.5px,color:#172554
-    classDef store fill:#DCFCE7,stroke:#16A34A,stroke-width:1.5px,color:#052E16
-
-    class A1,A2,A3,A4,A5 model
-    class B1,B2,B4 deploy
-    class B3 store
-    class C1,C2,C4,C5,C6 live
-    class C3 store
-    style MD fill:#FAF5FF,stroke:#7C3AED,stroke-dasharray:4 3
-    style DEP fill:#FFF7ED,stroke:#EA580C,stroke-dasharray:4 3
-    style LIVE fill:#EFF6FF,stroke:#2563EB,stroke-dasharray:4 3
-```
+![System architecture diagram showing model development, AWS deployment and live inference](architecture/system-architecture.png)
 
 1. **Model development:** the credit card transactions dataset is explored and prepared in [`notebooks/my-notebook.ipynb`](notebooks/my-notebook.ipynb). `Time` and `Amount` are scaled with `RobustScaler`, the training data is balanced using random undersampling followed by SMOTE, and a Support Vector Classifier is tuned with `GridSearchCV`. The decision threshold is then optimised using out-of-fold decision scores. The fitted pipeline is saved as `models/best_smote.joblib` and the threshold as `models/best_threshold.joblib`.
 2. **AWS deployment:** the FastAPI application in `src/main.py` is adapted for Lambda by the Mangum handler in `src/lambda_handler.py`. `Dockerfile.lambda` packages the application with the saved model artefacts into a container image, which is pushed to a private Amazon ECR repository and deployed as the `credit-card-fraud-api` Lambda function in `eu-west-2`.
@@ -170,7 +126,8 @@ The project uses a structured framework inspired by Cookiecutter Data Science, s
 
 ```text
 ├── architecture/
-│   └── system-architecture.mmd
+│   ├── system-architecture.mmd
+│   └── system-architecture.png
 ├── data/
 │   ├── processed/
 │   └── raw/
