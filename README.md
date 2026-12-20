@@ -14,14 +14,13 @@ An end-to-end machine learning project to identify fraudulent credit card transa
 - [System architecture](#system-architecture)
 - [Project progress](#project-progress)
 - [Model performance](#model-performance)
-- [Model performance and limitations (placeholder)](#model-performance-and-limitations)
 - [Technology stack](#technology-stack)
 - [Project structure](#project-structure)
 - [Setup](#setup)
 - [Running the API locally](#running-the-api-locally)
 - [Running the API with Docker](#running-the-api-with-docker)
 - [AWS cloud deployment & web frontend](#aws-cloud-deployment--web-frontend)
-- [API usage and deployment instructions (placeholder)](#api-usage-and-deployment-instructions)
+- [Deploying a new version of the API](#deploying-a-new-version-of-the-api)
 - [Automated testing](#automated-testing)
 - [Reproducibility](#reproducibility)
 - [Limitations](#limitations)
@@ -121,11 +120,12 @@ The final model uses a combination of random undersampling, SMOTE oversampling, 
 
 The final model achieved approximately a **62% relative improvement in F1 score** over the baseline model.
 
+The final model correctly identified 71 of the 98 fraudulent transactions
+in the holdout set, missing the remaining 27. It also incorrectly flagged
+35 legitimate transactions as fraudulent. This demonstrates the trade-off
+between fraud detection recall and false-positive reduction.
+
 The holdout set was used during model development, so these results should not be interpreted as a fully independent estimate of future production performance.
-
-## Model performance and limitations
-
-> **Placeholder:** To be added later.
 
 ## Technology stack
 
@@ -393,6 +393,52 @@ The API is deployed as a containerised AWS Lambda function (`credit-card-fraud-a
 - **Monthly quota protection:** An atomic conditional DynamoDB counter (`FraudDetectionMonthlyQuota`, `PROVISIONED` 5 RCU / 5 WCU, UTC key `YYYY-MM`) enforces a hard limit of **5,000 requests/month**, returning `HTTP 429` once exhausted (and failing closed with `HTTP 503` if DynamoDB is unreachable). The limit resets automatically when the UTC month rolls over.
 - **CORS:** Configured via FastAPI `CORSMiddleware` for `https://aliallam123.github.io` and local development (`localhost` / `127.0.0.1`) so browser `OPTIONS` preflight requests do not consume monthly DynamoDB quota.
 
+### Deploying a new version of the API
+
+The following PowerShell commands document how to deploy a new version of the API. They assume the AWS CLI, Docker and Git are installed and that AWS credentials are configured. The AWS identity running them needs the required ECR and Lambda permissions.
+
+Using the Git commit SHA as the image tag makes it easier to identify and roll back to previous versions.
+
+```powershell
+# 1. Set deployment variables
+$REGION = "eu-west-2"
+$ACCOUNT_ID = aws sts get-caller-identity --query Account --output text
+$REPOSITORY = "credit-card-fraud-api"
+$FUNCTION = "credit-card-fraud-api"
+$ECR_URI = "$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/$REPOSITORY"
+$TAG = git rev-parse --short HEAD
+
+# 2. Authenticate Docker with Amazon ECR
+aws ecr get-login-password --region $REGION |
+    docker login --username AWS --password-stdin "$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com"
+
+# 3. Build the Lambda container image
+docker build --platform linux/amd64 -f Dockerfile.lambda -t "${REPOSITORY}:$TAG" .
+
+# 4. Tag the image for ECR
+docker tag "${REPOSITORY}:$TAG" "${ECR_URI}:$TAG"
+
+# 5. Push the image to ECR
+docker push "${ECR_URI}:$TAG"
+
+# 6. Update the Lambda function
+aws lambda update-function-code `
+    --function-name $FUNCTION `
+    --image-uri "${ECR_URI}:$TAG" `
+    --region $REGION
+
+# 7. Wait for deployment to complete
+aws lambda wait function-updated-v2 `
+    --function-name $FUNCTION `
+    --region $REGION
+
+# 8. Verify the deployed image
+aws lambda get-function `
+    --function-name $FUNCTION `
+    --region $REGION `
+    --query 'Configuration.[State,LastUpdateStatus,PackageType]'
+```
+
 ### Example live request
 
 Both `POST /predict` and `POST /predict/` are supported without redirects:
@@ -422,10 +468,6 @@ python -m http.server -d docs 5500
 ```
 
 Then open http://127.0.0.1:5500 in your browser.
-
-## API usage and deployment instructions
-
-> **Placeholder:** To be added later.
 
 ## Automated testing
 
@@ -511,5 +553,5 @@ The API, Lambda handler, and automated tests have been exercised both in local P
 
 Phases 1–9 are complete. The AWS Lambda backend, with DynamoDB monthly quota protection, CloudWatch 7-day retention and CORS, is live, and the static web frontend in `docs/` is published on GitHub Pages.
 
-Phase 10 portfolio finalisation is in progress. The system architecture diagram has been added, and the sections on API usage and deployment instructions and on model performance and limitations are placeholders to be completed.
+Phase 10 portfolio finalisation is in progress. The system architecture diagram, the API deployment instructions, and the documentation of model performance and limitations have been added.
 
