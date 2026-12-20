@@ -1,69 +1,50 @@
+<div align="center">
+
 # Credit Card Fraud Detection
 
-An end-to-end machine learning project to identify fraudulent credit card transactions, from exploratory data analysis and model optimisation to a containerised FastAPI service deployed on AWS Lambda with DynamoDB monthly quota protection and a static web frontend.
+### An end-to-end machine learning project, from imbalanced transaction data to a live fraud prediction API on AWS
 
-## Live demo & API
+<p>
+  <a href="https://aliallam123.github.io/credit-card-fraud-detection/"><img src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20Live%20Demo-2563EB?style=for-the-badge&logo=githubpages&logoColor=white" alt="Try the Live Demo" height="40"></a>
+  &nbsp;
+  <a href="https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws/docs"><img src="https://img.shields.io/badge/API%20Docs%20(Swagger)-6B7280?style=for-the-badge&logo=fastapi&logoColor=white" alt="API Docs (Swagger)" height="40"></a>
+</p>
 
-- **Live AWS API (Lambda Function URL, `eu-west-2`):** https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws
-- **Swagger UI:** https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws/docs
-- **Frontend (GitHub Pages, served from `docs/`):** https://aliallam123.github.io/credit-card-fraud-detection/
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![AWS Lambda](https://img.shields.io/badge/AWS%20Lambda-FF9900?logo=awslambda&logoColor=white) ![Tests](https://img.shields.io/badge/Tests-26%2F26%20passed-brightgreen) ![Progress](https://img.shields.io/badge/Progress-9%20of%2010%20phases-brightgreen) ![Licence](https://img.shields.io/badge/Licence-MIT-blue)
 
-## Contents
+</div>
 
-- [Live demo & API](#live-demo--api)
-- [System architecture](#system-architecture)
-- [Project progress](#project-progress)
-- [Model performance](#model-performance)
-- [Technology stack](#technology-stack)
-- [Project structure](#project-structure)
-- [Setup](#setup)
-- [Running the API locally](#running-the-api-locally)
-- [Running the API with Docker](#running-the-api-with-docker)
-- [AWS cloud deployment & web frontend](#aws-cloud-deployment--web-frontend)
-- [Deploying a new version of the API](#deploying-a-new-version-of-the-api)
-- [Automated testing](#automated-testing)
-- [Reproducibility](#reproducibility)
-- [Limitations](#limitations)
-- [Project status](#project-status)
+Fraud is rare, and that is exactly what makes it hard to detect. In the dataset behind this project, only **492 of 284,807 credit card transactions (0.17%)** are fraudulent, so a model that simply labels every transaction as legitimate would be right more than 99.8% of the time and still catch no fraud at all.
+
+This project takes on that imbalance properly. It explores the data, balances the training set with random undersampling and SMOTE, tunes a Support Vector Classifier and optimises its decision threshold. The trained model is then served by a **FastAPI** application, packaged with **Docker**, and deployed as a container image on **AWS Lambda** behind a public Function URL. A monthly request cap tracked in **Amazon DynamoDB** keeps usage under control, and a static web frontend on **GitHub Pages** lets anyone submit a transaction and see the prediction returned by the live model.
+
+> **Try it yourself:** open the [live demo](https://aliallam123.github.io/credit-card-fraud-detection/), load the legitimate or fraudulent sample transaction, and run a prediction against the live AWS API.
+
+## Highlights
+
+- **Severe class imbalance handled deliberately:** only 0.17% of transactions are fraudulent, so the project uses stratified splitting, resampling inside the cross-validation pipeline, and metrics such as precision, recall, F1 and average precision rather than accuracy.
+- **Hybrid resampling:** partial random undersampling to a 1:10 fraud-to-legitimate ratio, followed by SMOTE oversampling to a 1:1 ratio.
+- **Threshold tuned, not assumed:** the decision threshold (approximately `0.1792`) was optimised using out-of-fold decision scores instead of relying on the default cut-off.
+- **Clear improvement over the baseline:** holdout F1 rose from 0.4291 for the baseline SVC to 0.6961 for the final model, approximately a 62% relative improvement.
+- **Serverless deployment:** a Lambda container image stored in private Amazon ECR, with 2,048 MB memory, a 30-second timeout and provisioned concurrency disabled.
+- **Built-in usage protection:** an atomic DynamoDB counter enforces a hard limit of 5,000 requests per month, returning HTTP 429 once the limit is reached and failing closed with HTTP 503 if DynamoDB is unavailable.
+- **Tested end to end:** 26 automated tests cover the endpoints, predictions, validation, model unavailability, routing, quota middleware and CORS.
 
 ## System architecture
 
-The diagram below shows how the project moves from model development to AWS deployment and live inference. The image is stored in [`architecture/system-architecture.png`](architecture/system-architecture.png), and the Mermaid source is stored in [`architecture/system-architecture.mmd`](architecture/system-architecture.mmd).
+The diagram below follows the project through three stages: developing the model, deploying it to AWS, and serving live predictions. The image is stored in [`architecture/system-architecture.png`](architecture/system-architecture.png), and the Mermaid source is stored in [`architecture/system-architecture.mmd`](architecture/system-architecture.mmd).
 
-![System architecture diagram showing model development, AWS deployment and live inference](architecture/system-architecture.png)
+<div align="center">
+  <img src="architecture/system-architecture.png" alt="System architecture diagram showing model development, AWS deployment and live inference" width="560">
+</div>
 
 1. **Model development:** the credit card transactions dataset is explored and prepared in [`notebooks/my-notebook.ipynb`](notebooks/my-notebook.ipynb). `Time` and `Amount` are scaled with `RobustScaler`, the training data is balanced using random undersampling followed by SMOTE, and a Support Vector Classifier is tuned with `GridSearchCV`. The decision threshold is then optimised using out-of-fold decision scores. The fitted pipeline is saved as `models/best_smote.joblib` and the threshold as `models/best_threshold.joblib`.
 2. **AWS deployment:** the FastAPI application in `src/main.py` is adapted for Lambda by the Mangum handler in `src/lambda_handler.py`. `Dockerfile.lambda` packages the application with the saved model artefacts into a container image, which is pushed to a private Amazon ECR repository and deployed as the `credit-card-fraud-api` Lambda function in `eu-west-2`.
 3. **Live inference:** the static frontend on GitHub Pages sends prediction requests to the public Lambda Function URL. The monthly quota middleware checks and increments an atomic counter in DynamoDB, allowing up to 5,000 requests per month. The transaction is then validated against the Pydantic schema, the model produces a decision score that is compared with the saved threshold, and the classification and decision score are returned to the browser.
 
-## Project progress
-
-![Project Progress](https://img.shields.io/badge/Progress-9%20of%2010%20phases-brightgreen?style=for-the-badge)
-
-**██████████████████░░ Phases 1–9 complete; Phase 10 in progress**
-
-| Phase | Status |
-|---|---|
-| 1. Setup and data ingestion | ✅ Complete |
-| 2. Exploratory data analysis and preprocessing | ✅ Complete |
-| 3. Baseline modelling and hyperparameter tuning | ✅ Complete |
-| 4. Advanced resampling and model optimisation | ✅ Complete |
-| 5. Final model evaluation | ✅ Complete |
-| 6. Model serialisation and notebook clean-up | ✅ Complete |
-| 7. FastAPI development | ✅ Complete |
-| 8. Docker containerisation | ✅ Complete |
-| 9. AWS cloud deployment & frontend | ✅ Complete |
-| 10. Portfolio and project finalisation | 🟨 In progress |
-
-**Current focus:** Phase 10 portfolio materials.
-
-[View detailed project progress tracker](progress.md)
-
 ## Model performance
 
-The dataset contains 284,807 credit card transactions, of which only 492 (0.17%) are fraudulent.
-
-The final model uses a combination of random undersampling, SMOTE oversampling, a Support Vector Classifier and decision threshold optimisation.
+The final model combines random undersampling, SMOTE oversampling, a Support Vector Classifier and decision threshold optimisation. It was evaluated on the original imbalanced 20% holdout set and compared with the baseline SVC.
 
 | Metric | Baseline SVC | Final model |
 |---|---:|---:|
@@ -74,12 +55,9 @@ The final model uses a combination of random undersampling, SMOTE oversampling, 
 | False positives | 129 | 35 |
 | Fraudulent transactions detected | 62 | 71 |
 
-The final model achieved approximately a **62% relative improvement in F1 score** over the baseline model.
+The final model achieved approximately a **62% relative improvement in F1 score** over the baseline model, while cutting false positives from 129 to 35.
 
-The final model correctly identified 71 of the 98 fraudulent transactions
-in the holdout set, missing the remaining 27. It also incorrectly flagged
-35 legitimate transactions as fraudulent. This demonstrates the trade-off
-between fraud detection recall and false-positive reduction.
+The final model correctly identified 71 of the 98 fraudulent transactions in the holdout set, missing the remaining 27. It also incorrectly flagged 35 legitimate transactions as fraudulent. This demonstrates the trade-off between fraud detection recall and false-positive reduction.
 
 The holdout set was used during model development, so these results should not be interpreted as a fully independent estimate of future production performance.
 
@@ -171,7 +149,7 @@ The project uses a structured framework inspired by Cookiecutter Data Science, s
 
 The production Docker images contain only the API source code, trained model artefacts and runtime dependencies. The dataset, notebooks, static frontend (`docs/`) and automated tests are excluded from the images.
 
-## Setup
+## Getting started
 
 ### 1. Clone the repository
 
@@ -220,9 +198,9 @@ Place `creditcard.csv` in `data/raw/` if reproducing the model training notebook
 
 The raw dataset is excluded from Git due to its size. The trained model and optimised decision threshold are included in the repository, so retraining is not required to run the API or automated tests.
 
-## Running the API locally
+## API reference
 
-From the project root, run:
+To run the API locally from the project root:
 
 ```bash
 python -m uvicorn src.main:app --reload
@@ -340,7 +318,7 @@ In the current local build, Docker reported 664 MB of local disk usage and 152 M
 
 The image was reviewed for potential size optimisation. No dependencies were removed because they are required by the application and saved model environment.
 
-## AWS cloud deployment & web frontend
+## AWS cloud deployment and web frontend
 
 The API is deployed as a containerised AWS Lambda function (`credit-card-fraud-api`) in `eu-west-2` using `Dockerfile.lambda`, `Mangum`, and a public Lambda Function URL (`AuthType: NONE`).
 
@@ -506,9 +484,29 @@ The API, Lambda handler, and automated tests have been exercised both in local P
 - Further testing and production access controls are required before deployment in a real financial environment.
 - The live portfolio API is unauthenticated (`AuthType: NONE`) so recruiters can test it directly; monthly DynamoDB quota enforcement (`5,000` requests/month) protects against runaway model execution, though AWS Budgets notifications do not hard-cap invocations if traffic spikes past free-tier allowances.
 
+## Project progress
+
+Phases 1–9 are complete, and Phase 10 (portfolio and project finalisation) is in progress.
+
+| Phase | Status |
+|---|---|
+| 1. Setup and data ingestion | ✅ Complete |
+| 2. Exploratory data analysis and preprocessing | ✅ Complete |
+| 3. Baseline modelling and hyperparameter tuning | ✅ Complete |
+| 4. Advanced resampling and model optimisation | ✅ Complete |
+| 5. Final model evaluation | ✅ Complete |
+| 6. Model serialisation and notebook clean-up | ✅ Complete |
+| 7. FastAPI development | ✅ Complete |
+| 8. Docker containerisation | ✅ Complete |
+| 9. AWS cloud deployment & frontend | ✅ Complete |
+| 10. Portfolio and project finalisation | 🟨 In progress |
+
+The [detailed project progress tracker](progress.md) lists every completed step.
+
 ## Project status
 
-Phases 1–9 are complete. The AWS Lambda backend, with DynamoDB monthly quota protection, CloudWatch 7-day retention and CORS, is live, and the static web frontend in `docs/` is published on GitHub Pages.
+The AWS Lambda backend, with DynamoDB monthly quota protection, CloudWatch 7-day retention and CORS, is live, and the static web frontend in `docs/` is published on GitHub Pages.
 
-Phase 10 portfolio finalisation is in progress. The system architecture diagram, the API deployment instructions, and the documentation of model performance and limitations have been added.
+## Licence
 
+This project is released under the [MIT Licence](LICENSE).

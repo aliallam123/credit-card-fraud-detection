@@ -308,7 +308,7 @@
   - [x] Test the complete frontend-to-AWS prediction journey in browser after enabling GitHub Pages.
 
 ## Phase 10: portfolio and project finalisation
-- [ ] Create comprehensive final GitHub README after deployment
+- [x] Create comprehensive final GitHub README after deployment
 - [x] Create system architecture diagram
 - [x] Document API usage and deployment instructions
 - [x] Document model performance and limitations
