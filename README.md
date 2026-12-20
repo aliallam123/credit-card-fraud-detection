@@ -125,7 +125,7 @@ The holdout set was used during model development, so these results should not b
 
 ## Model performance and limitations
 
-> **TODO (placeholder):** Ali will add the final write-up of model performance and limitations here later.
+> **Placeholder:** To be added later.
 
 ## Technology stack
 
@@ -421,11 +421,11 @@ The static frontend in `docs/` requires no build step and connects directly to t
 python -m http.server -d docs 5500
 ```
 
-Then open http://127.0.0.1:5500 in your browser. For GitHub Pages hosting, enable Pages from the `main` branch `/docs` folder in repository settings.
+Then open http://127.0.0.1:5500 in your browser.
 
 ## API usage and deployment instructions
 
-> **TODO (placeholder):** Ali will add the consolidated API usage and deployment instructions here later.
+> **Placeholder:** To be added later.
 
 ## Automated testing
 
@@ -453,11 +453,11 @@ The tests do not require a running Uvicorn server, AWS credentials, or access to
 ### Latest local test results
 
 ![Tests](https://img.shields.io/badge/Tests-26%2F26%20Passed-brightgreen)
-![Warnings](https://img.shields.io/badge/Local%20test%20warnings-0-brightgreen)
+![Warnings](https://img.shields.io/badge/Local%20test%20warnings-1-yellow)
 
 - Tests passed: 26
 - Tests failed: 0
-- Warnings: 0
+- Warnings: 1 (an upstream `DeprecationWarning` from FastAPI's telemetry module, which imports the deprecated `opentelemetry._logs` module; it does not cause a test failure)
 - Dependency conflicts: 0
 
 Model unavailability and DynamoDB quota states are simulated using Pytest `monkeypatch`, allowing temporary modification of application state without permanently altering the trained model, AWS state, or application code.
