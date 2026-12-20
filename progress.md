@@ -314,4 +314,4 @@
 - [ ] Document model performance and limitations
 - [ ] Record project demonstration
 - [ ] Finalise GitHub repository
-- [ ] Add completed project to CV and LinkedIn
+- [ ] Add completed project to LinkedIn
