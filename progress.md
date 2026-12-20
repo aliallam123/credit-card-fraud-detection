@@ -197,8 +197,6 @@
 
 ## Phase 9: AWS cloud deployment (complete)
 
-The deployed API, monthly quota protection and GitHub Pages frontend are complete for this project. Optional follow-up checks that were not carried out are listed under [Post-deployment checklist](#post-deployment-checklist-optional). They are not marked as done.
-
 - [x] Select appropriate AWS deployment service
   - [x] Use AWS Lambda with a public Lambda Function URL.
   - [x] Store the container image in a private Amazon ECR repository.
@@ -317,15 +315,3 @@ The deployed API, monthly quota protection and GitHub Pages frontend are complet
 - [ ] Record project demonstration
 - [ ] Finalise GitHub repository
 - [ ] Add completed project to CV and LinkedIn
-
-## Post-deployment checklist (optional)
-
-These checks are outside the completed project phases. They have not been carried out and are not required to finish Phase 9.
-
-- [ ] Verify excess concurrent requests (>10 account limit) are throttled rather than causing uncontrolled scaling.
-- [ ] Monitor Lambda invocations, duration, errors, throttles and concurrency in AWS Console.
-- [ ] Verify email notification delivery for both budgets.
-- [ ] Prune old untagged ECR images in AWS Console and monitor DynamoDB usage.
-- [ ] Optionally run a live smoke test with a temporary `REQUEST_LIMIT=5`.
-- [ ] Monitor DynamoDB, ECR and CloudWatch charges separately in AWS Billing Console.
-- [ ] Ensure no unnecessary AWS resources are left running.

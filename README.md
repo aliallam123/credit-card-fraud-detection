@@ -27,7 +27,7 @@ An end-to-end machine learning project to identify fraudulent credit card transa
 | 9. AWS cloud deployment & frontend | ✅ Complete |
 | 10. Portfolio and project finalisation | ⬜ Pending |
 
-**Current focus:** Phase 10 portfolio materials. Optional post-deployment checks are listed separately in the [progress tracker](progress.md#post-deployment-checklist-optional).
+**Current focus:** Phase 10 portfolio materials.
 
 [View detailed project progress tracker](progress.md)
 
@@ -424,5 +424,5 @@ The API, Lambda handler, and automated tests have been exercised both in local P
 
 Phases 1–9 are complete. The AWS Lambda backend, with DynamoDB monthly quota protection, CloudWatch 7-day retention and CORS, is live, and the static web frontend in `docs/` is published on GitHub Pages.
 
-Phase 10 portfolio finalisation is still pending. Optional follow-up checks, including pruning old untagged ECR images, are listed in the post-deployment checklist in [progress.md](progress.md#post-deployment-checklist-optional) and have not been marked as done.
+Phase 10 portfolio finalisation is still pending.
 
