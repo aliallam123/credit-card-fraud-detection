@@ -7,7 +7,7 @@
       "Action": [
         "dynamodb:UpdateItem"
       ],
-      "Resource": "arn:aws:dynamodb:eu-west-2:985636103888:table/FraudDetectionMonthlyQuota"
+      "Resource": "arn:aws:dynamodb:eu-west-2:ACCOUNT_ID:table/FraudDetectionMonthlyQuota"
     }
   ]
 }
