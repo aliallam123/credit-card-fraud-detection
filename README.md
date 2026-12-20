@@ -99,6 +99,10 @@ The project uses a structured framework inspired by Cookiecutter Data Science, s
 │   ├── app.js
 │   ├── index.html
 │   └── styles.css
+├── infrastructure/
+│   ├── ecr-policy.json
+│   ├── quota-role-policy.json
+│   └── trust-policy.json
 ├── models/
 │   ├── best_smote.joblib
 │   └── best_threshold.joblib
