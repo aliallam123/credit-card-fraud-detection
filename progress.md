@@ -309,7 +309,7 @@
 
 ## Phase 10: portfolio and project finalisation
 - [ ] Create comprehensive final GitHub README after deployment
-- [ ] Create system architecture diagram
+- [x] Create system architecture diagram
 - [ ] Document API usage and deployment instructions
 - [ ] Document model performance and limitations
 - [ ] Record project demonstration

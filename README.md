@@ -8,11 +8,84 @@ An end-to-end machine learning project to identify fraudulent credit card transa
 - **Swagger UI:** https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws/docs
 - **Frontend (GitHub Pages, served from `docs/`):** https://aliallam123.github.io/credit-card-fraud-detection/
 
+## Contents
+
+- [Live demo & API](#live-demo--api)
+- [System architecture](#system-architecture)
+- [Project progress](#project-progress)
+- [Model performance](#model-performance)
+- [Model performance and limitations (placeholder)](#model-performance-and-limitations)
+- [Technology stack](#technology-stack)
+- [Project structure](#project-structure)
+- [Setup](#setup)
+- [Running the API locally](#running-the-api-locally)
+- [Running the API with Docker](#running-the-api-with-docker)
+- [AWS cloud deployment & web frontend](#aws-cloud-deployment--web-frontend)
+- [API usage and deployment instructions (placeholder)](#api-usage-and-deployment-instructions)
+- [Automated testing](#automated-testing)
+- [Reproducibility](#reproducibility)
+- [Limitations](#limitations)
+- [Project status](#project-status)
+
+## System architecture
+
+The diagram below shows how the project moves from model development to AWS deployment and live inference. The same Mermaid source is stored in [`architecture/system-architecture.mmd`](architecture/system-architecture.mmd).
+
+```mermaid
+flowchart TB
+    %% Credit Card Fraud Detection - system architecture
+
+    subgraph MD["1 · Model development"]
+        direction LR
+        A1["Credit card<br/>transactions dataset"] --> A2["Preprocessing<br/>RobustScaler on Time and Amount"]
+        A2 --> A3["Hybrid resampling<br/>Random undersampling + SMOTE"]
+        A3 --> A4["Tuned SVC<br/>GridSearchCV"]
+        A4 --> A5["Threshold optimisation<br/>Out-of-fold decision scores"]
+    end
+
+    subgraph DEP["2 · AWS deployment"]
+        direction LR
+        B1["FastAPI application<br/>+ Mangum adapter"] --> B2["Docker image<br/>Dockerfile.lambda"]
+        B2 --> B3["Amazon ECR<br/>Private registry"]
+        B3 --> B4["AWS Lambda<br/>Container function, eu-west-2"]
+    end
+
+    subgraph LIVE["3 · Live inference"]
+        direction LR
+        C1["GitHub Pages<br/>Static frontend"] --> C2["Lambda Function URL<br/>Public HTTPS endpoint"]
+        C2 --> C3["DynamoDB quota check<br/>5,000 requests per month"]
+        C3 --> C4["API validation<br/>Pydantic schema"]
+        C4 --> C5["Model prediction<br/>Score vs saved threshold"]
+        C5 --> C6["Result<br/>Class and decision score"]
+    end
+
+    MD -- "Saved model pipeline and threshold" --> DEP
+    DEP -- "Serves requests" --> LIVE
+
+    classDef model fill:#EDE9FE,stroke:#7C3AED,stroke-width:1.5px,color:#2E1065
+    classDef deploy fill:#FFEDD5,stroke:#EA580C,stroke-width:1.5px,color:#431407
+    classDef live fill:#DBEAFE,stroke:#2563EB,stroke-width:1.5px,color:#172554
+    classDef store fill:#DCFCE7,stroke:#16A34A,stroke-width:1.5px,color:#052E16
+
+    class A1,A2,A3,A4,A5 model
+    class B1,B2,B4 deploy
+    class B3 store
+    class C1,C2,C4,C5,C6 live
+    class C3 store
+    style MD fill:#FAF5FF,stroke:#7C3AED,stroke-dasharray:4 3
+    style DEP fill:#FFF7ED,stroke:#EA580C,stroke-dasharray:4 3
+    style LIVE fill:#EFF6FF,stroke:#2563EB,stroke-dasharray:4 3
+```
+
+1. **Model development:** the credit card transactions dataset is explored and prepared in [`notebooks/my-notebook.ipynb`](notebooks/my-notebook.ipynb). `Time` and `Amount` are scaled with `RobustScaler`, the training data is balanced using random undersampling followed by SMOTE, and a Support Vector Classifier is tuned with `GridSearchCV`. The decision threshold is then optimised using out-of-fold decision scores. The fitted pipeline is saved as `models/best_smote.joblib` and the threshold as `models/best_threshold.joblib`.
+2. **AWS deployment:** the FastAPI application in `src/main.py` is adapted for Lambda by the Mangum handler in `src/lambda_handler.py`. `Dockerfile.lambda` packages the application with the saved model artefacts into a container image, which is pushed to a private Amazon ECR repository and deployed as the `credit-card-fraud-api` Lambda function in `eu-west-2`.
+3. **Live inference:** the static frontend on GitHub Pages sends prediction requests to the public Lambda Function URL. The monthly quota middleware checks and increments an atomic counter in DynamoDB, allowing up to 5,000 requests per month. The transaction is then validated against the Pydantic schema, the model produces a decision score that is compared with the saved threshold, and the classification and decision score are returned to the browser.
+
 ## Project progress
 
 ![Project Progress](https://img.shields.io/badge/Progress-9%20of%2010%20phases-brightgreen?style=for-the-badge)
 
-**██████████████████░░ Phases 1–9 complete; Phase 10 pending**
+**██████████████████░░ Phases 1–9 complete; Phase 10 in progress**
 
 | Phase | Status |
 |---|---|
@@ -25,7 +98,7 @@ An end-to-end machine learning project to identify fraudulent credit card transa
 | 7. FastAPI development | ✅ Complete |
 | 8. Docker containerisation | ✅ Complete |
 | 9. AWS cloud deployment & frontend | ✅ Complete |
-| 10. Portfolio and project finalisation | ⬜ Pending |
+| 10. Portfolio and project finalisation | 🟨 In progress |
 
 **Current focus:** Phase 10 portfolio materials.
 
@@ -49,6 +122,10 @@ The final model uses a combination of random undersampling, SMOTE oversampling, 
 The final model achieved approximately a **62% relative improvement in F1 score** over the baseline model.
 
 The holdout set was used during model development, so these results should not be interpreted as a fully independent estimate of future production performance.
+
+## Model performance and limitations
+
+> **TODO (placeholder):** Ali will add the final write-up of model performance and limitations here later.
 
 ## Technology stack
 
@@ -92,6 +169,8 @@ The holdout set was used during model development, so these results should not b
 The project uses a structured framework inspired by Cookiecutter Data Science, separating datasets, experimentation, trained model artefacts, application source code, the static frontend and automated tests.
 
 ```text
+├── architecture/
+│   └── system-architecture.mmd
 ├── data/
 │   ├── processed/
 │   └── raw/
@@ -344,6 +423,10 @@ python -m http.server -d docs 5500
 
 Then open http://127.0.0.1:5500 in your browser. For GitHub Pages hosting, enable Pages from the `main` branch `/docs` folder in repository settings.
 
+## API usage and deployment instructions
+
+> **TODO (placeholder):** Ali will add the consolidated API usage and deployment instructions here later.
+
 ## Automated testing
 
 The application includes an automated testing suite implemented using Pytest and FastAPI TestClient.
@@ -428,5 +511,5 @@ The API, Lambda handler, and automated tests have been exercised both in local P
 
 Phases 1–9 are complete. The AWS Lambda backend, with DynamoDB monthly quota protection, CloudWatch 7-day retention and CORS, is live, and the static web frontend in `docs/` is published on GitHub Pages.
 
-Phase 10 portfolio finalisation is still pending.
+Phase 10 portfolio finalisation is in progress. The system architecture diagram has been added, and the sections on API usage and deployment instructions and on model performance and limitations are placeholders to be completed.
 
