@@ -12,6 +12,14 @@
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![AWS Lambda](https://img.shields.io/badge/AWS%20Lambda-FF9900?logo=awslambda&logoColor=white) ![Tests](https://img.shields.io/badge/Tests-26%2F26%20passed-brightgreen) ![Progress](https://img.shields.io/badge/Progress-9%20of%2010%20phases-brightgreen) ![Licence](https://img.shields.io/badge/Licence-MIT-blue)
 
+<br />
+
+<p>
+  <a href="https://aliallam123.github.io/credit-card-fraud-detection/">
+    <img src="docs/assets/fraud-detection-demo.gif" alt="Live demonstration of the Credit Card Fraud Detection web app classifying a legitimate transaction and a fraudulent transaction via the AWS Lambda API" width="860" />
+  </a>
+</p>
+
 </div>
 
 Fraud is rare, and that is exactly what makes it hard to detect. In the dataset behind this project, only **492 of 284,807 credit card transactions (0.17%)** are fraudulent, so a model that simply labels every transaction as legitimate would be right more than 99.8% of the time and still catch no fraud at all.
@@ -110,6 +118,8 @@ The project uses a structured framework inspired by Cookiecutter Data Science, s
 │   ├── processed/
 │   └── raw/
 ├── docs/
+│   ├── assets/
+│   │   └── fraud-detection-demo.gif
 │   ├── app.js
 │   ├── index.html
 │   └── styles.css

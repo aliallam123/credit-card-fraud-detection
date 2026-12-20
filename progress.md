@@ -312,6 +312,6 @@
 - [x] Create system architecture diagram
 - [x] Document API usage and deployment instructions
 - [x] Document model performance and limitations
-- [ ] Record project demonstration
+- [x] Record project demonstration
 - [ ] Finalise GitHub repository
 - [ ] Add completed project to LinkedIn
