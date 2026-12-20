@@ -482,7 +482,7 @@ The API, Lambda handler, and automated tests have been exercised both in local P
 - Decision scores are not calibrated fraud probabilities.
 - Automated API tests verify application behaviour rather than overall model generalisation.
 - Further testing and production access controls are required before deployment in a real financial environment.
-- The live portfolio API is unauthenticated (`AuthType: NONE`) so recruiters can test it directly; monthly DynamoDB quota enforcement (`5,000` requests/month) protects against runaway model execution, though AWS Budgets notifications do not hard-cap invocations if traffic spikes past free-tier allowances.
+- The live API is unauthenticated (`AuthType: NONE`) so anyone can test it directly; monthly DynamoDB quota enforcement (`5,000` requests/month) protects against runaway model execution, though AWS Budgets notifications do not hard-cap invocations if traffic spikes past free-tier allowances.
 
 ## Project progress
 

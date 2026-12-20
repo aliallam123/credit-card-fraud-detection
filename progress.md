@@ -258,7 +258,7 @@
   - [x] Avoid expensive monitoring features such as Container Insights.
 
 - [x] Implement basic API security
-  - [x] Keep the public API accessible without authentication so recruiters can test it.
+  - [x] Keep the public API accessible without authentication so anyone can test it.
   - [x] Retain existing strict Pydantic input validation.
   - [x] Restrict IAM permissions to the resources required by the API and controller.
   - [x] Keep the quota controller private and inaccessible through a public URL.
