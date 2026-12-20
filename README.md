@@ -10,7 +10,7 @@
   <a href="https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws/docs"><img src="https://img.shields.io/badge/API%20Docs%20(Swagger)-6B7280?style=for-the-badge&logo=fastapi&logoColor=white" alt="API Docs (Swagger)" height="40"></a>
 </p>
 
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![AWS Lambda](https://img.shields.io/badge/AWS%20Lambda-FF9900?logo=awslambda&logoColor=white) ![Tests](https://img.shields.io/badge/Tests-26%2F26%20passed-brightgreen) ![Progress](https://img.shields.io/badge/Progress-9%20of%2010%20phases-brightgreen) ![Licence](https://img.shields.io/badge/Licence-MIT-blue)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![AWS Lambda](https://img.shields.io/badge/AWS%20Lambda-FF9900?logo=awslambda&logoColor=white) ![Tests](https://img.shields.io/badge/Tests-26%2F26%20passed-brightgreen) ![Progress](https://img.shields.io/badge/Repository-Complete-brightgreen) ![Licence](https://img.shields.io/badge/Licence-MIT-blue)
 
 <br />
 
@@ -496,7 +496,7 @@ The API, Lambda handler, and automated tests have been exercised both in local P
 
 ## Project progress
 
-Phases 1–9 are complete, and Phase 10 (portfolio and project finalisation) is in progress.
+The repository is complete. Phases 1–9 are complete, and the Phase 10 work on the README, architecture diagram, documentation and project demonstration is complete. The only item left in the progress tracker is adding the completed project to LinkedIn.
 
 | Phase | Status |
 |---|---|
@@ -509,7 +509,7 @@ Phases 1–9 are complete, and Phase 10 (portfolio and project finalisation) is 
 | 7. FastAPI development | ✅ Complete |
 | 8. Docker containerisation | ✅ Complete |
 | 9. AWS cloud deployment & frontend | ✅ Complete |
-| 10. Portfolio and project finalisation | 🟨 In progress |
+| 10. Portfolio and project finalisation | ✅ Repository complete; LinkedIn post remaining |
 
 The [detailed project progress tracker](progress.md) lists every completed step.
 

@@ -313,5 +313,5 @@
 - [x] Document API usage and deployment instructions
 - [x] Document model performance and limitations
 - [x] Record project demonstration
-- [ ] Finalise GitHub repository
+- [x] Finalise GitHub repository
 - [ ] Add completed project to LinkedIn
