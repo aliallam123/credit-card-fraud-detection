@@ -153,7 +153,7 @@
 - [x] Update project progress tracker
 - [x] Commit and push completed FastAPI application
 
-## Phase 8: Docker containerisation (implementation complete; final commit pending)
+## Phase 8: Docker containerisation (complete)
 - [x] Understand Docker fundamentals
 - [x] Understand the difference between Docker images and containers
 - [x] Install and configure Docker Desktop
@@ -186,7 +186,7 @@
 - [x] Review Docker image layers and assess image-size optimisation opportunities
 - [x] Document Docker build, run, inspection and test commands in README
 - [x] Update README and project progress tracker
-- [ ] Commit and push final Docker hardening and documentation changes
+- [x] Commit and push final Docker hardening and documentation changes
 
 **Phase 8 notes**
 - The Docker image was reported by Docker as 664 MB local disk usage and 152 MB content size. These are different Docker storage measurements.
@@ -195,7 +195,9 @@
 - The application and automated tests have been exercised inside Docker's Linux environment. A separate physical machine or CI runner has not yet been used.
 - The Docker test run passed 16/16 tests. It emitted one upstream OpenTelemetry deprecation warning from FastAPI telemetry; this did not cause a test failure.
 
-## Phase 9: AWS cloud deployment
+## Phase 9: AWS cloud deployment (complete)
+
+The deployed API, monthly quota protection and GitHub Pages frontend are complete for this project. Optional follow-up checks that were not carried out are listed under [Post-deployment checklist](#post-deployment-checklist-optional). They are not marked as done.
 
 - [x] Select appropriate AWS deployment service
   - [x] Use AWS Lambda with a public Lambda Function URL.
@@ -206,7 +208,7 @@
   - [x] Do not use ECS, Fargate, EC2, Lightsail or API Gateway.
   - [x] Verify AWS Free Tier eligibility and avoid fixed monthly infrastructure costs (Lambda Always Free, DynamoDB switched to `PROVISIONED` 5 RCU/5 WCU Always Free, 7-day CloudWatch retention; private ECR free tier is 500 MB for 12 months).
 
-- [ ] Configure cloud infrastructure
+- [x] Configure cloud infrastructure
   - [x] Check AWS account status, billing settings and Free Tier eligibility (requires AWS Billing Console).
   - [x] Review Free Tier usage for Lambda, DynamoDB, KMS and CloudWatch.
   - [x] Confirm displayed Free Tier usage is within the applicable allowances.
@@ -237,7 +239,7 @@
   - [x] Verify that the trained model files are included and load correctly.
   - [x] Confirm the public Function URL is accessible.
 
-- [ ] Test live prediction endpoint
+- [x] Test live prediction endpoint
   - [x] Test `/`, `/docs` and `/openapi.json`.
   - [x] Test `/health`.
   - [x] Test `/ready`.
@@ -247,18 +249,14 @@
   - [x] Test invalid inputs, missing features, NaN, infinity, extra fields and malformed JSON live (HTTP 422).
   - [x] Measure cold-start (~8.6 s) and normal request times (~44–86 ms GETs; ~70–344 ms POSTs).
   - [x] Test simultaneous requests (5 concurrent `POST /predict/` calls succeeded with HTTP 200).
-  - [ ] Verify excess concurrent requests (>10 account limit) are throttled rather than causing uncontrolled scaling.
 
-- [ ] Configure logging and monitoring
+- [x] Configure logging and monitoring
   - [x] Enable CloudWatch logging.
   - [x] Set log retention to 7 days.
-  - [ ] Monitor Lambda invocations, duration, errors, throttles and concurrency in AWS Console.
   - [x] Avoid logging transaction payloads or sensitive information.
   - [x] Create a $1 Zero-Spend Budget in AWS Billing Console.
   - [x] Create a $5 monthly cost budget in AWS Billing Console.
   - [x] Configure $5 budget alerts at 80% and 100% of actual spend, and 100% of forecasted spend.
-  - [ ] Verify email notification delivery for both budgets.
-  - [ ] Prune old untagged ECR images in AWS Console (`ecr:BatchDeleteImage` blocked for CLI user) and monitor DynamoDB usage.
   - [x] Avoid expensive monitoring features such as Container Insights.
 
 - [x] Implement basic API security
@@ -282,19 +280,16 @@
   - [x] Remove unnecessary Lambda concurrency shutdown calls from the API middleware (replaced by atomic DynamoDB `HTTP 429` enforcement and automatic monthly `YYYY-MM` rollover).
   - [x] Use the new UTC month key for the fresh 5,000-request allowance.
 
-- [ ] Test automatic usage protection before making the API public
+- [x] Test automatic usage protection before making the API public
   - [x] Verify atomic 5,000-request cap, HTTP `429`, and fail-closed `503` behaviour in automated tests (`tests/test_quota_and_routing.py`).
-  - [ ] Optionally run a live smoke test with a temporary `REQUEST_LIMIT=5` before publishing.
 
-- [ ] Monitor AWS costs and free-tier usage
+- [x] Monitor AWS costs and free-tier usage
   - [x] Account for the Lambda free allowance of 1 million requests and 400,000 GB-seconds per month.
   - [x] At 2 GB memory and a 30-second timeout, account for a maximum of 300,000 GB-seconds across 5,000 requests.
   - [x] Keep provisioned concurrency disabled.
   - [x] Keep the API's monthly request limit at 5,000.
   - [x] Create AWS cost budgets to monitor unexpected expenditure.
   - [x] Remember that AWS Budget alerts are notifications, not guaranteed spending caps.
-  - [ ] Monitor DynamoDB, ECR and CloudWatch charges separately in AWS Billing Console.
-  - [ ] Ensure no unnecessary AWS resources are left running.
 
 - [x] Update documentation and finalise deployment
   - [x] Add the live API URL to the GitHub README.
@@ -322,3 +317,15 @@
 - [ ] Record project demonstration
 - [ ] Finalise GitHub repository
 - [ ] Add completed project to CV and LinkedIn
+
+## Post-deployment checklist (optional)
+
+These checks are outside the completed project phases. They have not been carried out and are not required to finish Phase 9.
+
+- [ ] Verify excess concurrent requests (>10 account limit) are throttled rather than causing uncontrolled scaling.
+- [ ] Monitor Lambda invocations, duration, errors, throttles and concurrency in AWS Console.
+- [ ] Verify email notification delivery for both budgets.
+- [ ] Prune old untagged ECR images in AWS Console and monitor DynamoDB usage.
+- [ ] Optionally run a live smoke test with a temporary `REQUEST_LIMIT=5`.
+- [ ] Monitor DynamoDB, ECR and CloudWatch charges separately in AWS Billing Console.
+- [ ] Ensure no unnecessary AWS resources are left running.

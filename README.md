@@ -6,13 +6,13 @@ An end-to-end machine learning project to identify fraudulent credit card transa
 
 - **Live AWS API (Lambda Function URL, `eu-west-2`):** https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws
 - **Swagger UI:** https://5uai3v5zgutw4e4bp7qbbralo40xslwo.lambda-url.eu-west-2.on.aws/docs
-- **Frontend (`docs/` for GitHub Pages):** https://aliallam123.github.io/credit-card-fraud-detection/ *(enable GitHub Pages from `main` → `/docs` in repository settings)*
+- **Frontend (GitHub Pages, served from `docs/`):** https://aliallam123.github.io/credit-card-fraud-detection/
 
 ## Project progress
 
-![Project Progress](https://img.shields.io/badge/Progress-89%25-brightgreen?style=for-the-badge)
+![Project Progress](https://img.shields.io/badge/Progress-9%20of%2010%20phases-brightgreen?style=for-the-badge)
 
-**██████████████████░░ 89%**
+**██████████████████░░ Phases 1–9 complete; Phase 10 pending**
 
 | Phase | Status |
 |---|---|
@@ -24,10 +24,10 @@ An end-to-end machine learning project to identify fraudulent credit card transa
 | 6. Model serialisation and notebook clean-up | ✅ Complete |
 | 7. FastAPI development | ✅ Complete |
 | 8. Docker containerisation | ✅ Complete |
-| 9. AWS cloud deployment & frontend | 🟡 Backend live & frontend built (~89%); AWS Console alerts & GitHub Pages activation pending |
+| 9. AWS cloud deployment & frontend | ✅ Complete |
 | 10. Portfolio and project finalisation | ⬜ Pending |
 
-**Current focus:** Enable GitHub Pages for `docs/`, complete remaining AWS Console budget/monitoring checks, and finalise Phase 10 portfolio materials.
+**Current focus:** Phase 10 portfolio materials. Optional post-deployment checks are listed separately in the [progress tracker](progress.md#post-deployment-checklist-optional).
 
 [View detailed project progress tracker](progress.md)
 
@@ -422,7 +422,7 @@ The API, Lambda handler, and automated tests have been exercised both in local P
 
 ## Project status
 
-Phases 1–8 are complete, the AWS Lambda backend (with DynamoDB monthly quota protection, CloudWatch 7-day retention, and CORS) is live, and the static web frontend in `docs/` is built and ready for GitHub Pages activation.
+Phases 1–9 are complete. The AWS Lambda backend, with DynamoDB monthly quota protection, CloudWatch 7-day retention and CORS, is live, and the static web frontend in `docs/` is published on GitHub Pages.
 
-Remaining manual console tasks to close Phase 9 before Phase 10 portfolio finalisation: enable GitHub Pages (`main` → `/docs`), add an AWS Budget billing alert, and prune older untagged ECR images via the AWS Console.
+Phase 10 portfolio finalisation is still pending. Optional follow-up checks, including pruning old untagged ECR images, are listed in the post-deployment checklist in [progress.md](progress.md#post-deployment-checklist-optional) and have not been marked as done.
 
