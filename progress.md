@@ -207,7 +207,9 @@
   - [x] Verify AWS Free Tier eligibility and avoid fixed monthly infrastructure costs (Lambda Always Free, DynamoDB switched to `PROVISIONED` 5 RCU/5 WCU Always Free, 7-day CloudWatch retention; private ECR free tier is 500 MB for 12 months).
 
 - [ ] Configure cloud infrastructure
-  - [ ] Check AWS account status, billing settings and Free Tier eligibility (requires AWS Billing Console).
+  - [x] Check AWS account status, billing settings and Free Tier eligibility (requires AWS Billing Console).
+  - [x] Review Free Tier usage for Lambda, DynamoDB, KMS and CloudWatch.
+  - [x] Confirm displayed Free Tier usage is within the applicable allowances.
   - [x] Access AWS Billing Console and review current account cost summary.
   - [x] Confirm current month-to-date AWS spend ($0.02 as of 19 December 2026).
   - [x] Install and configure AWS CLI.
